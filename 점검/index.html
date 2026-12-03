@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이해도 점검 · 데이터분석 01~11</title>
+<style>
+  :root { --bg:#f4f4f8; --card:#fff; --ink:#22223a; --sub:#6b6b85; --line:#e3e3ee;
+          --pri:#6c5ce7; --pri-soft:#efecfd; --ok:#1f9d55; --ok-soft:#e5f6ec; --no:#d64545; --no-soft:#fcebeb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.55; }
+  .wrap { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; justify-content:space-between; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .units { font-size:13px; color:var(--sub); }
+  .score { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px;
+           font-size:14px; white-space:nowrap; }
+  .score b { color:var(--pri); font-size:17px; }
+  .bar { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 8px; }
+  .bar button, .tools button { border:1px solid var(--line); background:var(--card); color:var(--ink);
+           border-radius:999px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .bar button.on { background:var(--pri); border-color:var(--pri); color:#fff; }
+  .tools { display:flex; gap:6px; margin-bottom:16px; }
+  .tools button { border-color:var(--pri); color:var(--pri); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .meta { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12px; color:var(--sub); }
+  .badge { background:var(--pri-soft); color:var(--pri); font-weight:700; border-radius:6px; padding:2px 8px; font-size:12px; }
+  .q { font-weight:600; margin:0 0 10px; }
+  pre { background:#1e1e2e; color:#e6e6f0; border-radius:10px; padding:12px 14px; overflow-x:auto;
+        font-family:Consolas,"D2Coding",monospace; font-size:13px; margin:0 0 12px; }
+  .opts { display:flex; flex-direction:column; gap:8px; }
+  .opt { text-align:left; border:1px solid var(--line); background:#fafafe; border-radius:10px; padding:10px 12px;
+         font:inherit; font-size:14px; color:var(--ink); cursor:pointer; white-space:pre-wrap; word-break:keep-all; }
+  .opt:hover:not(:disabled) { border-color:var(--pri); background:var(--pri-soft); }
+  .opt:disabled { cursor:default; }
+  .opt.right { border-color:var(--ok); background:var(--ok-soft); font-weight:700; }
+  .opt.wrong { border-color:var(--no); background:var(--no-soft); }
+  .exp { margin-top:10px; padding:10px 12px; border-radius:10px; font-size:14px; background:var(--pri-soft); }
+  .exp .tag { font-weight:700; margin-right:6px; }
+  .exp.ok .tag { color:var(--ok); } .exp.no .tag { color:var(--no); }
+  .result { background:var(--card); border:2px solid var(--pri); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .result h2 { margin:0 0 8px; font-size:18px; }
+  .result table { border-collapse:collapse; width:100%; font-size:14px; }
+  .result td, .result th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; }
+  .empty { color:var(--sub); text-align:center; padding:30px 0; }
+  @media (max-width:520px) { h1 { font-size:17px; } .card { padding:14px; } pre { font-size:12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>이해도 점검 · 데이터분석 01~11</h1>
+      <div class="units" id="unitLine"></div>
+    </div>
+    <div class="score">맞힘 <b id="sOk">0</b> / 푼 <b id="sDone">0</b> / 전체 <b id="sAll">0</b></div>
+  </header>
+  <div class="bar" id="filters"></div>
+  <div class="tools">
+    <button id="retryWrong">틀린 것 다시</button>
+    <button id="resetAll">처음부터</button>
+  </div>
+  <div id="result"></div>
+  <div id="list"></div>
+</div>
+
+<script>
+// 단원 이름. 출처의 "N절" 은 원본 실습코드 파일의 섹션 번호다.
+const UNITS = {
+  "01": "데이터분석", "02": "NumPy 배열", "03": "NumPy 이상탐지", "04": "Pandas 구조보기",
+  "05": "고르기·정렬·합치기", "06": "그룹집계·상관", "07": "결측치", "08": "이상치·중복",
+  "09": "시각화", "10": "시각화 리포트", "11": "종합실습"
+};
+
+// 문제 데이터: unit, src(섹션), q, code(선택), opts(4개), ans(0~3), exp
+// 코드 문제는 import numpy as np / import pandas as pd / import io 가 되어 있다고 본다.
+const QUESTIONS = [
+  { unit:"01", src:"3절",
+    q:"\"이 조건이면 강도가 얼마나 나올까(예: 320MPa)\" 를 맞히는 문제는 어떤 종류인가?",
+    opts:["분류", "이상 탐지", "회귀", "정렬"], ans:2,
+    exp:"정답이 연속된 숫자면 회귀입니다. 칸막이(몇 가지 중 하나)면 분류, 정답 칸이 아예 없으면 이상 탐지입니다." },
+
+  { unit:"02", src:"4절", q:"실행 결과는?",
+    code:`raw = np.array([1.7, -1.7, 2.3, 3.9])
+print(raw.astype(int))`,
+    opts:["[ 2 -2  2  4]", "[ 1 -1  2  3]", "[ 1 -2  2  3]", "[ 2 -1  2  4]"], ans:1,
+    exp:"astype(int) 는 반올림이 아니라 버림(0 쪽으로)입니다. 1.7은 1, -1.7은 -2가 아니라 -1이 됩니다." },
+
+  { unit:"02", src:"13절", q:"실행 결과는?",
+    code:`arr = np.array([[1, 2, 3],
+                [4, 5, 6]])
+print(arr.mean(axis=0))`,
+    opts:["[2.5 3.5 4.5]", "[2. 5.]", "3.5", "[3.5 3.5 3.5]"], ans:0,
+    exp:"axis=0 은 위아래(열 방향)로 재서 열마다 하나씩 나옵니다. [2. 5.] 는 axis=1 의 결과로, 바꿔 써도 오류 없이 숫자만 틀립니다." },
+
+  { unit:"03", src:"5절", q:"실행 결과는?",
+    code:`a = np.array([1.0, np.nan, 3.0])
+print(a.mean(), (a == np.nan).sum(), np.nanmean(a))`,
+    opts:["2.0 0 2.0", "nan 1 2.0", "2.0 1 nan", "nan 0 2.0"], ans:3,
+    exp:"nan 하나가 섞이면 mean 이 nan 이 되고, nan == nan 은 False 라 == 로는 0개가 나옵니다. nanmean 은 nan 을 빼고 2개로 나눕니다." },
+
+  { unit:"03", src:"10절",
+    q:"눈으로는 4개가 수상한데 3시그마(Z-score) 기준으로는 1개만 잡혔다. 가장 큰 이유는?",
+    opts:["3시그마는 위쪽 이상치만 잡기 때문에",
+          "가장 큰 이상치가 평균과 표준편차를 끌어올려 나머지(그리고 자기)를 숨기기 때문에",
+          "데이터가 50개뿐이라 Z-score 를 계산할 수 없어서",
+          "nan 이 섞여 표준편차가 nan 이 되었기 때문에"], ans:1,
+    exp:"\"이상한 값은 자기가 평균과 표준편차를 끌어올려 자기를 숨긴다.\" 6170 이 표준편차를 895까지 키웠고, 잡힌 것을 빼고 다시 재면 2→3→4개로 늘어납니다." },
+
+  { unit:"04", src:"4절", q:"세미콜론으로 구분된 내용을 sep 없이 읽었다. 실행 결과는?",
+    code:`text = "압력;온도;상태\\n7.1;60.2;가동\\n6.9;61.0;정지\\n"
+df = pd.read_csv(io.StringIO(text))
+print(df.shape)`,
+    opts:["(2, 1)", "(2, 3)", "(3, 3)", "ValueError 가 난다"], ans:0,
+    exp:"구분자가 안 맞으면 오류 없이 한 줄 전체가 칸 하나로 들어가 열이 1개가 됩니다. 읽었으면 shape 부터 보는 이유입니다." },
+
+  { unit:"04", src:"3절", q:"실행 결과는?",
+    code:`df = pd.DataFrame({"온도": [60.2, 61.0], "압력": [7.1, 6.9]})
+print(type(df["온도"]).__name__, type(df[["온도"]]).__name__)`,
+    opts:["Series Series", "DataFrame DataFrame", "Series DataFrame", "DataFrame Series"], ans:2,
+    exp:"대괄호 한 겹은 열 하나(Series), 두 겹은 열 목록이라 표(DataFrame)입니다. 화면은 비슷해도 종류가 다릅니다." },
+
+  { unit:"05", src:"3절", q:"index 가 0~9 인 10줄짜리 표에서 실행 결과는?",
+    code:`df = pd.DataFrame({"샷": range(1, 11)})
+print(len(df.loc[0:5]), len(df.iloc[0:5]))`,
+    opts:["5 5", "6 6", "5 6", "6 5"], ans:3,
+    exp:"loc 은 이름표 구간이라 끝(5)을 포함해 6줄, iloc 은 파이썬 슬라이스라 끝을 빼서 5줄입니다." },
+
+  { unit:"05", src:"7절", q:"다음 코드를 실행하면?",
+    code:`shot[(shot["형체력"] > 350) and (shot["사이클타임"] > 30)]`,
+    opts:["두 조건을 모두 만족하는 줄만 나온다",
+          "ValueError 가 난다",
+          "첫 번째 조건만 적용된다",
+          "빈 표가 나온다"], ans:1,
+    exp:"and 는 참거짓 목록 전체가 참이냐를 물어서 ValueError(truth value ... ambiguous)가 납니다. 조건 두 개는 & 로 엮고 각 조건은 괄호로 감쌉니다." },
+
+  { unit:"05", src:"16절", q:"키(설비ID)가 양쪽에 중복된 채로 merge 했다. 결과 줄 수는?",
+    code:`log = pd.DataFrame({"설비ID": ["A", "A", "B"], "샷": [1, 2, 3]})
+mas = pd.DataFrame({"설비ID": ["A", "A", "B"], "라인": ["1라인", "2라인", "3라인"]})
+print(len(pd.merge(log, mas, on="설비ID")))`,
+    opts:["3", "4", "5", "6"], ans:2,
+    exp:"키가 중복이면 줄이 곱해집니다. A 는 2×2=4줄, B 는 1줄이라 5줄. 합친 다음에는 줄 수를 셉니다." },
+
+  { unit:"06", src:"10절", q:"실행 결과는?",
+    code:`df = pd.DataFrame({"상태": ["고장", "고장", "정상"],
+                   "온도": [None, 50, 40]})
+print(df.groupby("상태").size().tolist(),
+      df.groupby("상태")["온도"].count().tolist())`,
+    opts:["[2, 1] [1, 1]", "[2, 1] [2, 1]", "[1, 1] [2, 1]", "[1, 1] [1, 1]"], ans:0,
+    exp:"size 는 그룹의 줄 수, count 는 값이 든 칸 수입니다. 빈 칸이 있으면 둘이 갈립니다. 묶어 낸 숫자는 분모와 함께 읽습니다." },
+
+  { unit:"06", src:"19절", q:"y 가 x 의 제곱인 완벽한 규칙이다. 실행 결과는?",
+    code:`x = pd.Series([-3, -2, -1, 0, 1, 2, 3])
+print(round(x.corr(x ** 2), 4))`,
+    opts:["1.0", "-1.0", "0.9583", "0.0"], ans:3,
+    exp:"V자 관계라 내려가는 쪽과 올라가는 쪽이 맞서서 상관계수가 0입니다. 상관 0은 \"직선 관계가 없다\" 까지만 말해 줍니다(0.9583 은 x≥0 쪽만 잰 값)." },
+
+  { unit:"07", src:"4절", q:"실행 결과는?",
+    code:`s = pd.Series([10, None, 20])
+print(s.mean(), s.sum() / len(s))`,
+    opts:["15.0 15.0", "15.0 10.0", "10.0 10.0", "nan 10.0"], ans:1,
+    exp:"mean() 은 빈 칸을 조용히 건너뛰어 (10+20)/2 = 15.0 입니다. len 은 빈 칸까지 3으로 세서 10.0. 평균 옆에 분모를 적어야 하는 이유입니다." },
+
+  { unit:"07", src:"7절", q:"999 는 '못 쟀다' 는 약속값이다. 실행 결과는?",
+    code:`text = "온도\\n850\\n999\\n860\\n"
+t = pd.read_csv(io.StringIO(text), na_values=[999])
+print(t["온도"].mean())`,
+    opts:["855.0", "903.0", "570.0", "nan"], ans:0,
+    exp:"na_values 로 999 를 빈 칸으로 읽으면 (850+860)/2 = 855.0 입니다. 안 주면 999 가 온도로 들어가 903.0 이 됩니다." },
+
+  { unit:"08", src:"6절", q:"IQR 규칙의 위쪽 경계(high)는? (pandas quantile 기본값)",
+    code:`s = pd.Series([10, 12, 13, 15, 16, 18, 50])
+q1, q3 = s.quantile(0.25), s.quantile(0.75)
+iqr = q3 - q1
+high = q3 + 1.5 * iqr
+print(high)`,
+    opts:["17.0", "24.5", "26.0", "23.75"], ans:3,
+    exp:"Q1=12.5, Q3=17.0 이라 IQR=4.5, 위 경계는 17.0+1.5×4.5=23.75 입니다. 그래서 50 하나가 경계 밖 '확인할 후보' 가 됩니다." },
+
+  { unit:"08", src:"20절", q:"실행 결과는?",
+    code:`df = pd.DataFrame({"샷": [1, 2, 3],
+                   "압력": [None, None, 120],
+                   "두께": [None, None, 8.0]})
+print(df.duplicated().sum(),
+      df.duplicated(subset=["압력", "두께"]).sum())`,
+    opts:["0 0", "1 1", "0 1", "1 0"], ans:2,
+    exp:"전체 열로 보면 샷이 달라 중복 0개. 측정 열만 보면 빈 칸끼리를 같은 값으로 봐서 샷 2가 중복으로 잡힙니다. 같은 사건인지는 샷 번호로 가립니다." },
+
+  { unit:"09", src:"6절",
+    q:"측정시각(글자, '09:10'...)을 x축으로, 09:00 이 없는 로트C 를 먼저 그리고 09:00 이 있는 로트A 를 나중에 그렸다. 가로축은?",
+    opts:["09:00 칸이 자동으로 맨 왼쪽에 정렬되어 들어간다",
+          "09:00 칸이 맨 오른쪽(11:20 뒤)에 붙고, 오류는 나지 않는다",
+          "ValueError 가 난다",
+          "로트A 의 09:00 점은 그려지지 않는다"], ans:1,
+    exp:"글자 축은 크기순이 아니라 먼저 나온 순서로 칸을 만듭니다. 모든 시각이 있는 로트A 를 먼저 그리거나 pd.to_datetime 으로 바꿔서 고칩니다." },
+
+  { unit:"10", src:"11절",
+    q:"글자 열(라인·판정)이 섞인 표에서 df.corr() 를 그냥 부르면? (수업에서 쓴 최신 pandas 기준)",
+    opts:["글자 열을 알아서 빼고 숫자 열끼리 계산한다",
+          "글자 열을 0 으로 바꿔 계산한다",
+          "글자 열 자리가 전부 NaN 인 표가 나온다",
+          "ValueError 가 나고, corr(numeric_only=True) 로 숫자 열만 재야 한다"], ans:3,
+    exp:"'주간' 같은 글자를 숫자로 바꾸려다 실패해 ValueError 가 납니다. 옛 버전은 경고만 내고 빼 주기도 해서 인터넷 예제와 다를 수 있습니다." },
+
+  { unit:"11", src:"14절",
+    q:"800줄 중 고장 48줄(6%)인 데이터에서 '전부 정상이다' 라고만 답하는 규칙의 정확도는?",
+    opts:["94.0%", "6.0%", "50.0%", "0.0%"], ans:0,
+    exp:"752/800 = 94.0% 지만 고장 48건 중 맞춘 건 0건입니다. 불균형 데이터에서는 정확도 대신 맞춤·놓침·헛맞춤으로 채점합니다." },
+
+  { unit:"11", src:"2절", q:"실행하면?",
+    code:`s = pd.Series(["2022-01-05 23:56", "2022-01-05 24:00"])
+pd.to_datetime(s)`,
+    opts:["변환 성공 (24:00 은 다음 날 00:00 으로 바뀐다)",
+          "24:00 자리만 NaT 가 들어간 채로 변환 성공",
+          "ValueError 가 난다",
+          "23:56 만 변환되고 24:00 줄은 빠진다"], ans:2,
+    exp:"하루는 0~23시라 24:00 은 형식에 안 맞아 ValueError(time data ... doesn't match format)가 납니다. 에러는 처음 걸린 값 하나만 알려 주므로 몇 줄인지는 직접 셉니다." }
+];
+
+QUESTIONS.forEach((q, i) => { q.id = i + 1; });
+
+const picked = {};   // id -> 고른 보기 인덱스
+let filter = "전체";
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function updateScore() {
+  const done = Object.keys(picked).length;
+  const ok = QUESTIONS.filter(q => picked[q.id] === q.ans).length;
+  $("sOk").textContent = ok; $("sDone").textContent = done; $("sAll").textContent = QUESTIONS.length;
+  renderResult(done, ok);
+}
+
+function renderResult(done, ok) {
+  const box = $("result");
+  box.innerHTML = "";
+  if (done < QUESTIONS.length) return;
+  const r = el("div", "result");
+  r.appendChild(el("h2", null, `결과: ${QUESTIONS.length}문제 중 ${ok}개 맞힘 (${Math.round(ok / QUESTIONS.length * 100)}점)`));
+  const t = el("table");
+  const head = el("tr");
+  ["단원", "맞힘 / 문항"].forEach(h => head.appendChild(el("th", null, h)));
+  t.appendChild(head);
+  Object.keys(UNITS).forEach(u => {
+    const qs = QUESTIONS.filter(q => q.unit === u);
+    const tr = el("tr");
+    tr.appendChild(el("td", null, `${u} ${UNITS[u]}`));
+    tr.appendChild(el("td", null, `${qs.filter(q => picked[q.id] === q.ans).length} / ${qs.length}`));
+    t.appendChild(tr);
+  });
+  r.appendChild(t);
+  box.appendChild(r);
+}
+
+function card(q) {
+  const c = el("div", "card");
+  const meta = el("div", "meta");
+  meta.appendChild(el("span", "badge", q.unit));
+  meta.appendChild(el("span", null, `${q.id}번 · ${q.unit} ${UNITS[q.unit]} ${q.src}`));
+  c.appendChild(meta);
+  c.appendChild(el("p", "q", q.q));
+  if (q.code) c.appendChild(el("pre", null, q.code));
+  const opts = el("div", "opts");
+  const answered = q.id in picked;
+  q.opts.forEach((text, i) => {
+    const b = el("button", "opt", `${"①②③④"[i]} ${text}`);
+    if (answered) {
+      b.disabled = true;
+      if (i === q.ans) b.classList.add("right");
+      else if (i === picked[q.id]) b.classList.add("wrong");
+    } else {
+      b.onclick = () => { picked[q.id] = i; c.replaceWith(card(q)); updateScore(); };
+    }
+    opts.appendChild(b);
+  });
+  c.appendChild(opts);
+  if (answered) {
+    const ok = picked[q.id] === q.ans;
+    const exp = el("div", "exp " + (ok ? "ok" : "no"));
+    exp.appendChild(el("span", "tag", ok ? "정답" : `오답 (정답 ${"①②③④"[q.ans]})`));
+    exp.appendChild(document.createTextNode(q.exp));
+    c.appendChild(exp);
+  }
+  return c;
+}
+
+function render() {
+  const list = $("list");
+  list.innerHTML = "";
+  const qs = QUESTIONS.filter(q => filter === "전체" || q.unit === filter);
+  if (!qs.length) list.appendChild(el("div", "empty", "이 단원에는 문제가 없습니다."));
+  qs.forEach(q => list.appendChild(card(q)));
+  document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on", b.dataset.f === filter));
+  updateScore();
+}
+
+function init() {
+  $("unitLine").textContent = Object.keys(UNITS).map(u => `${u} ${UNITS[u]}`).join(" / ");
+  const f = $("filters");
+  ["전체", ...Object.keys(UNITS)].forEach(u => {
+    const b = el("button", null, u);
+    b.dataset.f = u;
+    b.onclick = () => { filter = u; render(); };
+    f.appendChild(b);
+  });
+  $("retryWrong").onclick = () => {
+    const wrong = QUESTIONS.filter(q => q.id in picked && picked[q.id] !== q.ans);
+    if (!wrong.length) { alert("틀린 문제가 없습니다."); return; }
+    wrong.forEach(q => delete picked[q.id]);
+    // 틀린 문제만 보이도록: 단원 필터는 전체로 두고, 맞힌 문제 카드는 숨긴다
+    filter = "전체";
+    render();
+    const wrongIds = new Set(wrong.map(q => q.id));
+    const cards = $("list").children;
+    QUESTIONS.forEach((q, i) => { if (!wrongIds.has(q.id)) cards[i].style.display = "none"; });
+    window.scrollTo(0, 0);
+  };
+  $("resetAll").onclick = () => {
+    Object.keys(picked).forEach(k => delete picked[k]);
+    filter = "전체";
+    render();
+    window.scrollTo(0, 0);
+  };
+  render();
+}
+
+// 자가 점검: 데이터 형식이 맞는지 (보기 4개, 정답 범위, 11단원 모두 포함)
+console.assert(QUESTIONS.length === 20, "문항 수");
+console.assert(QUESTIONS.every(q => q.opts.length === 4 && q.ans >= 0 && q.ans < 4), "보기/정답 형식");
+console.assert(Object.keys(UNITS).every(u => QUESTIONS.some(q => q.unit === u)), "단원 누락");
+
+init();
+</script>
+</body>
+</html>
