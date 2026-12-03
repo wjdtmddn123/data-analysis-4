@@ -2002,16 +2002,30 @@ print("    합치기   merge(on, how, indicator, validate) / concat(axis, ignore
 - `value_counts()` 는 빈 칸을 안 센다.
 - 저장할 때 `index=False` 를 빼면 다시 읽을 때 `Unnamed: 0` 열이 생긴다.
 
-### 30초 복습 체크리스트
+### 30초 복습 OX 퀴즈
 
-- [ ] `loc` 은 끝 포함, `iloc` 은 끝 제외 - 고른 뒤 `len()` 을 찍었나?
-- [ ] 거른 표의 첫 줄은 `iloc[0]` 으로 꺼냈나?
-- [ ] 조건마다 괄호, 연결은 `&` `|` `~` (query 안에서만 `and`)?
-- [ ] 조건으로 나눠 센 합이 전체와 다르면 빈 칸을 의심했나?
-- [ ] 최댓값을 정렬 꼬리(tail)가 아니라 `max()` / `nlargest()` 로 구했나?
-- [ ] 결과를 남기는 정렬에 `kind="stable"` 을 붙였나?
-- [ ] merge 에 `how` 를 적었나? 붙이기 전 · 후 줄 수를 맞춰 봤나?
-- [ ] `indicator=True` 로 안 붙은 줄을 세 봤나? 기준표엔 `validate="many_to_one"`?
-- [ ] merge 뒤 정수 열이 float64 가 됐는지 dtype 을 봤나?
-- [ ] concat 뒤 열 수와 빈 칸 수를 셌나?
-- [ ] 건수를 보고할 때 `value_counts(dropna=False)` 로 빈 칸까지 셌나?
+1. `small.loc[0:5]` 는 5줄을 고른다 ( O / X )
+2. `iloc[0:5]` 는 끝 번호 5 를 빼고 5줄을 고른다 ( O / X )
+3. 거른 표 `bad` 의 첫 줄은 언제나 `bad.loc[0]` 으로 꺼낼 수 있다 ( O / X )
+4. Series 조건을 `(A) and (B)` 로 이으면 ValueError 가 난다 ( O / X )
+5. `query("...")` 의 글자 안에서는 `and` 를 쓸 수 있다 ( O / X )
+6. 빈 칸은 `> 300` 에도 `<= 300` 에도 들어가지 않는다 ( O / X )
+7. `sort_values` 로 오름차순 정렬하면 빈 칸은 맨 앞에 온다 ( O / X )
+8. merge 의 `how` 를 바꿔도 결과 줄 수는 같다 ( O / X )
+9. merge 뒤 빈 칸이 생기면 정수 2024 가 2024.0 (float64) 이 된다 ( O / X )
+10. `validate="many_to_one"` 은 왼쪽 키가 중복이면 MergeError 를 낸다 ( O / X )
+11. `value_counts()` 는 기본으로 빈 칸 개수도 센다 ( O / X )
+
+#### OX 정답
+
+1. X - loc 은 끝 포함이라 6줄
+2. O
+3. X - 원래 번호가 따라와 KeyError 가 날 수 있다. `iloc[0]`
+4. O
+5. O
+6. O
+7. X - 기본은 맨 뒤. 그래서 tail 로 최댓값을 구하면 틀린다
+8. X - inner 185 / left 200 / right 186 / outer 201
+9. O
+10. X - 오른쪽(기준표) 키가 중복일 때 MergeError
+11. X - 빈 칸은 빠진다. `dropna=False` 를 줘야 센다
