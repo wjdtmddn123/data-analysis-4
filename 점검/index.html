@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이해도 점검 · 데이터분석 01~11</title>
 <style>
-  :root { --bg:#f4f4f8; --card:#fff; --ink:#22223a; --sub:#6b6b85; --line:#e3e3ee;
-          --pri:#6c5ce7; --pri-soft:#efecfd; --ok:#1f9d55; --ok-soft:#e5f6ec; --no:#d64545; --no-soft:#fcebeb; }
+  :root { --bg:#f3f6fb; --card:#fff; --ink:#1e2a3a; --sub:#64748b; --line:#dde5f0;
+          --pri:#2563eb; --pri-soft:#e8f0fe; --ok:#1f9d55; --ok-soft:#e5f6ec; --no:#d64545; --no-soft:#fcebeb; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
          font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.55; }
@@ -25,12 +25,13 @@
   .tools button { border-color:var(--pri); color:var(--pri); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
   .meta { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12px; color:var(--sub); }
+  .qno { font-size:15px; font-weight:800; color:var(--ink); }
   .badge { background:var(--pri-soft); color:var(--pri); font-weight:700; border-radius:6px; padding:2px 8px; font-size:12px; }
   .q { font-weight:600; margin:0 0 10px; }
-  pre { background:#1e1e2e; color:#e6e6f0; border-radius:10px; padding:12px 14px; overflow-x:auto;
+  pre { background:#1e293b; color:#e2e8f0; border-radius:10px; padding:12px 14px; overflow-x:auto;
         font-family:Consolas,"D2Coding",monospace; font-size:13px; margin:0 0 12px; }
   .opts { display:flex; flex-direction:column; gap:8px; }
-  .opt { text-align:left; border:1px solid var(--line); background:#fafafe; border-radius:10px; padding:10px 12px;
+  .opt { text-align:left; border:1px solid var(--line); background:#f8fafd; border-radius:10px; padding:10px 12px;
          font:inherit; font-size:14px; color:var(--ink); cursor:pointer; white-space:pre-wrap; word-break:keep-all; }
   .opt:hover:not(:disabled) { border-color:var(--pri); background:var(--pri-soft); }
   .opt:disabled { cursor:default; }
@@ -72,6 +73,9 @@ const UNITS = {
   "05": "고르기·정렬·합치기", "06": "그룹집계·상관", "07": "결측치", "08": "이상치·중복",
   "09": "시각화", "10": "시각화 리포트", "11": "종합실습"
 };
+
+// "10"·"11" 같은 정수 모양 키는 JS 객체에서 맨 앞으로 가므로 순서는 따로 정렬해 둔다
+const UNIT_KEYS = Object.keys(UNITS).sort();
 
 // 문제 데이터: unit, src(섹션), q, code(선택), opts(4개), ans(0~3), exp
 // 코드 문제는 import numpy as np / import pandas as pd / import io 가 되어 있다고 본다.
@@ -215,13 +219,85 @@ pd.to_datetime(s)`,
           "24:00 자리만 NaT 가 들어간 채로 변환 성공",
           "ValueError 가 난다",
           "23:56 만 변환되고 24:00 줄은 빠진다"], ans:2,
-    exp:"하루는 0~23시라 24:00 은 형식에 안 맞아 ValueError(time data ... doesn't match format)가 납니다. 에러는 처음 걸린 값 하나만 알려 주므로 몇 줄인지는 직접 셉니다." }
+    exp:"하루는 0~23시라 24:00 은 형식에 안 맞아 ValueError(time data ... doesn't match format)가 납니다. 에러는 처음 걸린 값 하나만 알려 주므로 몇 줄인지는 직접 셉니다." },
+{ unit:"01", src:"4절",
+    q:"온도·OP값처럼 일정 간격으로 계속 기록한 센서 시계열 데이터에서, 줄 순서를 무작위로 섞으면 무엇이 사라지나?",
+    opts:["평균값", "값의 종류 수", "오르는 중인지 내리는 중인지 하는 흐름", "줄 수"], ans:2,
+    exp:"시계열은 시간 순서가 뜻을 가집니다. 섞어도 평균·종류 수·줄 수는 그대로지만, 페이지를 섞은 일기장처럼 흐름이 사라집니다." },
+
+  { unit:"02", src:"3절", q:"실행 결과는?",
+    code:`ints = np.array([1, 2, 3])
+ints[0] = 2.7
+print(ints, ints / 2)`,
+    opts:["[2 2 3] [1.  1.  1.5]", "[2.7 2.  3. ] [1.35 1.   1.5 ]", "[3 2 3] [1.5 1.  1.5]", "[2 2 3] [1 1 1]"], ans:0,
+    exp:"정수 배열에 값을 '넣으면' 소수점 아래가 오류 없이 깎여 2 가 됩니다. 반대로 나눗셈 같은 '계산' 결과는 넓은 쪽(소수)으로 갑니다." },
+
+  { unit:"03", src:"12절", q:"5번째에 값이 급변했다. 실행 결과는?",
+    code:`oil = np.array([35, 35, 35, 35, 65])
+ma = np.convolve(oil, np.ones(3) / 3, mode="valid")
+print(ma.size, ma.max())`,
+    opts:["5 45.0", "3 65.0", "5 65.0", "3 45.0"], ans:3,
+    exp:"mode=\"valid\" 는 창이 온전히 들어가는 자리만 계산해 5-3+1=3개가 되고, 65 로 뛴 값은 (35+35+65)/3=45 로 뭉개집니다. 이상 탐지는 원본으로 합니다." },
+
+  { unit:"04", src:"15절", q:"0(꺼짐)과 1(켜짐)만 있는 신호 열이다. 실행 결과는?",
+    code:`s = pd.Series([0, 1, 1, 1, 1, 1, 1, 1, 1, 0])
+print(s.mean(), s.quantile(0.25))`,
+    opts:["0.8 0.0", "0.8 1.0", "0.5 0.0", "1.0 1.0"], ans:1,
+    exp:"0/1 열의 mean 은 '1의 비율'(80%)로 읽으면 뜻이 있습니다. 하지만 min 이 0 인데 25% 가 1.0 처럼, 값이 두 가지뿐이면 사분위수는 뜻을 잃습니다." },
+
+  { unit:"06", src:"4절", q:"실행 결과는?",
+    code:`s = pd.Series(["정상", "정상", "지연", None])
+print(round(s.value_counts(normalize=True)["정상"], 2),
+      round(s.value_counts(normalize=True, dropna=False)["정상"], 2))`,
+    opts:["0.5 0.5", "0.5 0.67", "0.67 0.5", "0.67 0.67"], ans:2,
+    exp:"value_counts 는 기본값 dropna=True 라 빈 칸을 아무 알림 없이 빼고 3으로 나눕니다(0.67). dropna=False 를 주면 4로 나눠 0.5 입니다." },
+
+  { unit:"07", src:"23절", q:"실행 결과는?",
+    code:`one = pd.Series([1.0, None, 3.0])
+one.fillna(0)
+print(one.isna().sum(), one.sum())`,
+    opts:["0 4.0", "1 4.0", "1 nan", "0 nan"], ans:1,
+    exp:"fillna 는 원본을 두고 새 Series 를 돌려줍니다. 받아 적지 않았으니 빈 칸은 1개 그대로이고, sum 은 빈 칸을 건너뛰어 4.0 입니다. one = one.fillna(0) 이라야 바뀝니다." },
+
+  { unit:"08", src:"16절", q:"clip 으로 바뀐 칸 수를 두 가지로 셌다. 실행 결과는?",
+    code:`s = pd.Series([20.0, 22.0, None, 95.0, 31.0])
+c = s.clip(upper=30)
+print((s != c).sum(), ((s != c) & s.notna()).sum())`,
+    opts:["2 2", "2 3", "1 1", "3 2"], ans:3,
+    exp:"clip 은 빈 칸을 그대로 두지만 NaN != NaN 은 True 라서 != 로만 세면 빈 칸까지 '바뀜' 으로 3개가 나옵니다. 실제로 바뀐 칸은 95·31 두 개입니다." },
+
+  { unit:"09", src:"13절",
+    q:"배치별 평균 온도 858.42 · 859.81 · 860.42 를 plt.ylim(858, 861) 로 축을 잘라 막대로 그렸다. 실제 차이와 그림에서 보이는 차이는?",
+    opts:["실제 약 0.23% 차이인데, 로트C 막대가 로트A 의 약 6배로 보인다",
+          "실제 약 6% 차이이고, 그림도 약 6배로 보인다",
+          "실제 약 0.23% 차이이고, 세 막대가 거의 같은 높이로 보인다",
+          "ylim 범위 밖이라 막대가 그려지지 않는다"], ans:0,
+    exp:"858 을 바닥으로 잡으면 막대 길이가 0.42 · 1.81 · 2.42 라 약 6배로 보이지만, 데이터가 아니라 축이 만든 차이입니다. 온도처럼 0 이 바닥이 아닌 값은 잘라도 되지만 '축 858 부터' 를 밝혀야 합니다." },
+
+  { unit:"10", src:"7절",
+    q:"세 라인의 세정기 평균이 66.28 · 67.03 · 67.63 으로 거의 같다. 평균 막대 그래프만 그리면 숨겨지는 것은?",
+    opts:["라인별 개수(줄 수)",
+          "라인별 흩어짐 - 표준편차가 0.687 ~ 2.060 으로 약 3배 차이",
+          "라인별 평균의 순서",
+          "라인 이름의 정렬 순서"], ans:1,
+    exp:"평균 막대는 흩어짐을 숨깁니다. 중심은 비슷해도 흔들림은 3배 차이라, 오차범위(yerr, 수염이 무엇인지 표시)나 박스플롯으로 같이 봅니다." },
+
+  { unit:"11", src:"5절", q:"실행 결과는?",
+    code:`df = pd.DataFrame({"A": [1, None, 3, 4, None],
+                   "B": [1, 2, None, 4, None],
+                   "C": [None, 2, 3, 4, 5]})
+print(len(df.dropna()), len(df.dropna(thresh=2)))`,
+    opts:["1 4", "0 4", "1 5", "4 1"], ans:0,
+    exp:"dropna() 는 한 칸만 비어도 그 줄을 버려 다 채워진 1줄만 남습니다. thresh 는 빈 칸 수가 아니라 '채워진 칸 수' 라서, 2칸 이상 채워진 4줄이 남습니다." }
 ];
 
+// 단원 순서로 정렬한 뒤 1번부터 번호를 매긴다 (sort 는 안정 정렬이라 같은 단원 안의 순서는 유지)
+QUESTIONS.sort((a, b) => a.unit.localeCompare(b.unit));
 QUESTIONS.forEach((q, i) => { q.id = i + 1; });
 
 const picked = {};   // id -> 고른 보기 인덱스
 let filter = "전체";
+let retryIds = null;  // "틀린 것 다시" 중이면 다시 풀 문제 id 집합
 
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) {
@@ -248,7 +324,7 @@ function renderResult(done, ok) {
   const head = el("tr");
   ["단원", "맞힘 / 문항"].forEach(h => head.appendChild(el("th", null, h)));
   t.appendChild(head);
-  Object.keys(UNITS).forEach(u => {
+  UNIT_KEYS.forEach(u => {
     const qs = QUESTIONS.filter(q => q.unit === u);
     const tr = el("tr");
     tr.appendChild(el("td", null, `${u} ${UNITS[u]}`));
@@ -262,8 +338,9 @@ function renderResult(done, ok) {
 function card(q) {
   const c = el("div", "card");
   const meta = el("div", "meta");
-  meta.appendChild(el("span", "badge", q.unit));
-  meta.appendChild(el("span", null, `${q.id}번 · ${q.unit} ${UNITS[q.unit]} ${q.src}`));
+  meta.appendChild(el("span", "qno", `Q${q.id}.`));
+  meta.appendChild(el("span", "badge", `${q.unit}단원 ${UNITS[q.unit]}`));
+  meta.appendChild(el("span", null, `원본 ${q.src}`));
   c.appendChild(meta);
   c.appendChild(el("p", "q", q.q));
   if (q.code) c.appendChild(el("pre", null, q.code));
@@ -294,7 +371,7 @@ function card(q) {
 function render() {
   const list = $("list");
   list.innerHTML = "";
-  const qs = QUESTIONS.filter(q => filter === "전체" || q.unit === filter);
+  const qs = QUESTIONS.filter(q => (filter === "전체" || q.unit === filter) && (!retryIds || retryIds.has(q.id)));
   if (!qs.length) list.appendChild(el("div", "empty", "이 단원에는 문제가 없습니다."));
   qs.forEach(q => list.appendChild(card(q)));
   document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on", b.dataset.f === filter));
@@ -302,9 +379,9 @@ function render() {
 }
 
 function init() {
-  $("unitLine").textContent = Object.keys(UNITS).map(u => `${u} ${UNITS[u]}`).join(" / ");
+  $("unitLine").textContent = UNIT_KEYS.map(u => `${u} ${UNITS[u]}`).join(" / ");
   const f = $("filters");
-  ["전체", ...Object.keys(UNITS)].forEach(u => {
+  ["전체", ...UNIT_KEYS].forEach(u => {
     const b = el("button", null, u);
     b.dataset.f = u;
     b.onclick = () => { filter = u; render(); };
@@ -314,16 +391,14 @@ function init() {
     const wrong = QUESTIONS.filter(q => q.id in picked && picked[q.id] !== q.ans);
     if (!wrong.length) { alert("틀린 문제가 없습니다."); return; }
     wrong.forEach(q => delete picked[q.id]);
-    // 틀린 문제만 보이도록: 단원 필터는 전체로 두고, 맞힌 문제 카드는 숨긴다
+    retryIds = new Set(wrong.map(q => q.id));
     filter = "전체";
     render();
-    const wrongIds = new Set(wrong.map(q => q.id));
-    const cards = $("list").children;
-    QUESTIONS.forEach((q, i) => { if (!wrongIds.has(q.id)) cards[i].style.display = "none"; });
     window.scrollTo(0, 0);
   };
   $("resetAll").onclick = () => {
     Object.keys(picked).forEach(k => delete picked[k]);
+    retryIds = null;
     filter = "전체";
     render();
     window.scrollTo(0, 0);
@@ -332,9 +407,9 @@ function init() {
 }
 
 // 자가 점검: 데이터 형식이 맞는지 (보기 4개, 정답 범위, 11단원 모두 포함)
-console.assert(QUESTIONS.length === 20, "문항 수");
+console.assert(QUESTIONS.length === 30, "문항 수");
 console.assert(QUESTIONS.every(q => q.opts.length === 4 && q.ans >= 0 && q.ans < 4), "보기/정답 형식");
-console.assert(Object.keys(UNITS).every(u => QUESTIONS.some(q => q.unit === u)), "단원 누락");
+console.assert(UNIT_KEYS.every(u => QUESTIONS.some(q => q.unit === u)), "단원 누락");
 
 init();
 </script>
