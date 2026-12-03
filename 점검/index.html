@@ -381,7 +381,7 @@ function render() {
 function init() {
   $("unitLine").textContent = UNIT_KEYS.map(u => `${u} ${UNITS[u]}`).join(" / ");
   const f = $("filters");
-  ["전체", ...UNIT_KEYS].forEach(u => {
+  ["전체"].forEach(u => {
     const b = el("button", null, u);
     b.dataset.f = u;
     b.onclick = () => { filter = u; render(); };
