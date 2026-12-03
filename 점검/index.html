@@ -44,6 +44,15 @@
   .result h2 { margin:0 0 8px; font-size:18px; }
   .result table { border-collapse:collapse; width:100%; font-size:14px; }
   .result td, .result th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; }
+  .opt.sel { border-color:var(--pri); background:var(--pri-soft); font-weight:700; }
+  .result .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  button.main, button.line { border-radius:999px; padding:9px 18px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  button.main { background:var(--pri); border:1px solid var(--pri); color:#fff; }
+  button.main:disabled { background:#b8c4d6; border-color:#b8c4d6; cursor:not-allowed; }
+  button.line { background:var(--card); border:1px solid var(--pri); color:var(--pri); }
+  .submit { text-align:center; margin-top:8px; }
+  .submit .left { margin-top:8px; font-size:13px; color:var(--sub); }
+  .score { margin-bottom:16px; }
   .empty { color:var(--sub); text-align:center; padding:30px 0; }
   @media (max-width:520px) { h1 { font-size:17px; } .card { padding:14px; } pre { font-size:12px; } }
 </style>
@@ -55,15 +64,11 @@
       <h1>이해도 점검 · 데이터분석 01~11</h1>
       <div class="units" id="unitLine"></div>
     </div>
-    <div class="score">맞힘 <b id="sOk">0</b> / 푼 <b id="sDone">0</b> / 전체 <b id="sAll">0</b></div>
+    <div class="score" id="score"></div>
   </header>
-  <div class="bar" id="filters"></div>
-  <div class="tools">
-    <button id="retryWrong">틀린 것 다시</button>
-    <button id="resetAll">처음부터</button>
-  </div>
   <div id="result"></div>
   <div id="list"></div>
+  <div class="submit" id="submitBox"></div>
 </div>
 
 <script>
@@ -295,9 +300,9 @@ print(len(df.dropna()), len(df.dropna(thresh=2)))`,
 QUESTIONS.sort((a, b) => a.unit.localeCompare(b.unit));
 QUESTIONS.forEach((q, i) => { q.id = i + 1; });
 
-const picked = {};   // id -> 고른 보기 인덱스
-let filter = "전체";
-let retryIds = null;  // "틀린 것 다시" 중이면 다시 풀 문제 id 집합
+const picked = {};      // id -> 고른 보기 인덱스 (채점 전에는 바꿀 수 있다)
+let submitted = false;  // 채점했는지
+let onlyWrong = false;  // 채점 후 틀린 문제만 보기
 
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) {
@@ -306,20 +311,23 @@ function el(tag, cls, text) {
   if (text != null) e.textContent = text;
   return e;
 }
+const isRight = (q) => picked[q.id] === q.ans;
+const btn = (text, cls, fn) => { const b = el("button", cls, text); b.onclick = fn; return b; };
 
-function updateScore() {
-  const done = Object.keys(picked).length;
-  const ok = QUESTIONS.filter(q => picked[q.id] === q.ans).length;
-  $("sOk").textContent = ok; $("sDone").textContent = done; $("sAll").textContent = QUESTIONS.length;
-  renderResult(done, ok);
+function renderScore() {
+  const done = Object.keys(picked).length, all = QUESTIONS.length;
+  $("score").innerHTML = submitted
+    ? `맞힘 <b>${QUESTIONS.filter(isRight).length}</b> / 전체 <b>${all}</b>`
+    : `푼 <b>${done}</b> / 전체 <b>${all}</b>`;
 }
 
-function renderResult(done, ok) {
+function renderResult() {
   const box = $("result");
   box.innerHTML = "";
-  if (done < QUESTIONS.length) return;
+  if (!submitted) return;
+  const ok = QUESTIONS.filter(isRight).length, all = QUESTIONS.length;
   const r = el("div", "result");
-  r.appendChild(el("h2", null, `결과: ${QUESTIONS.length}문제 중 ${ok}개 맞힘 (${Math.round(ok / QUESTIONS.length * 100)}점)`));
+  r.appendChild(el("h2", null, `결과: ${all}문제 중 ${ok}개 맞힘 (${Math.round(ok / all * 100)}점)`));
   const t = el("table");
   const head = el("tr");
   ["단원", "맞힘 / 문항"].forEach(h => head.appendChild(el("th", null, h)));
@@ -328,10 +336,21 @@ function renderResult(done, ok) {
     const qs = QUESTIONS.filter(q => q.unit === u);
     const tr = el("tr");
     tr.appendChild(el("td", null, `${u} ${UNITS[u]}`));
-    tr.appendChild(el("td", null, `${qs.filter(q => picked[q.id] === q.ans).length} / ${qs.length}`));
+    tr.appendChild(el("td", null, `${qs.filter(isRight).length} / ${qs.length}`));
     t.appendChild(tr);
   });
   r.appendChild(t);
+  const btns = el("div", "btns");
+  if (ok < all) {
+    btns.appendChild(btn(onlyWrong ? "전체 문제 보기" : `틀린 문제 보기 (${all - ok}개)`, "main",
+      () => { onlyWrong = !onlyWrong; render(); window.scrollTo(0, 0); }));
+  }
+  btns.appendChild(btn("처음부터 다시 풀기", "line", () => {
+    Object.keys(picked).forEach(k => delete picked[k]);
+    submitted = false; onlyWrong = false;
+    render(); window.scrollTo(0, 0);
+  }));
+  r.appendChild(btns);
   box.appendChild(r);
 }
 
@@ -345,21 +364,21 @@ function card(q) {
   c.appendChild(el("p", "q", q.q));
   if (q.code) c.appendChild(el("pre", null, q.code));
   const opts = el("div", "opts");
-  const answered = q.id in picked;
   q.opts.forEach((text, i) => {
     const b = el("button", "opt", `${"①②③④"[i]} ${text}`);
-    if (answered) {
+    if (submitted) {
       b.disabled = true;
       if (i === q.ans) b.classList.add("right");
       else if (i === picked[q.id]) b.classList.add("wrong");
     } else {
-      b.onclick = () => { picked[q.id] = i; c.replaceWith(card(q)); updateScore(); };
+      if (picked[q.id] === i) b.classList.add("sel");
+      b.onclick = () => { picked[q.id] = i; c.replaceWith(card(q)); renderScore(); renderSubmit(); };
     }
     opts.appendChild(b);
   });
   c.appendChild(opts);
-  if (answered) {
-    const ok = picked[q.id] === q.ans;
+  if (submitted) {
+    const ok = isRight(q);
     const exp = el("div", "exp " + (ok ? "ok" : "no"));
     exp.appendChild(el("span", "tag", ok ? "정답" : `오답 (정답 ${"①②③④"[q.ans]})`));
     exp.appendChild(document.createTextNode(q.exp));
@@ -368,50 +387,34 @@ function card(q) {
   return c;
 }
 
+function renderSubmit() {
+  const box = $("submitBox");
+  box.innerHTML = "";
+  if (submitted) return;
+  const left = QUESTIONS.filter(q => !(q.id in picked));
+  const b = btn("채점하기", "main", () => { submitted = true; render(); window.scrollTo(0, 0); });
+  b.disabled = left.length > 0;
+  box.appendChild(b);
+  box.appendChild(el("div", "left", left.length
+    ? `아직 안 푼 문제 ${left.length}개` + (left.length <= 10 ? `: ${left.map(q => "Q" + q.id).join(", ")}` : "")
+    : "모두 풀었습니다. 채점하기를 누르세요."));
+}
+
 function render() {
   const list = $("list");
   list.innerHTML = "";
-  const qs = QUESTIONS.filter(q => (filter === "전체" || q.unit === filter) && (!retryIds || retryIds.has(q.id)));
-  if (!qs.length) list.appendChild(el("div", "empty", "이 단원에는 문제가 없습니다."));
-  qs.forEach(q => list.appendChild(card(q)));
-  document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on", b.dataset.f === filter));
-  updateScore();
+  QUESTIONS.filter(q => !onlyWrong || !isRight(q)).forEach(q => list.appendChild(card(q)));
+  renderScore(); renderResult(); renderSubmit();
 }
 
-function init() {
-  $("unitLine").textContent = UNIT_KEYS.map(u => `${u} ${UNITS[u]}`).join(" / ");
-  const f = $("filters");
-  ["전체"].forEach(u => {
-    const b = el("button", null, u);
-    b.dataset.f = u;
-    b.onclick = () => { filter = u; render(); };
-    f.appendChild(b);
-  });
-  $("retryWrong").onclick = () => {
-    const wrong = QUESTIONS.filter(q => q.id in picked && picked[q.id] !== q.ans);
-    if (!wrong.length) { alert("틀린 문제가 없습니다."); return; }
-    wrong.forEach(q => delete picked[q.id]);
-    retryIds = new Set(wrong.map(q => q.id));
-    filter = "전체";
-    render();
-    window.scrollTo(0, 0);
-  };
-  $("resetAll").onclick = () => {
-    Object.keys(picked).forEach(k => delete picked[k]);
-    retryIds = null;
-    filter = "전체";
-    render();
-    window.scrollTo(0, 0);
-  };
-  render();
-}
+$("unitLine").textContent = UNIT_KEYS.map(u => `${u} ${UNITS[u]}`).join(" / ");
 
 // 자가 점검: 데이터 형식이 맞는지 (보기 4개, 정답 범위, 11단원 모두 포함)
 console.assert(QUESTIONS.length === 30, "문항 수");
 console.assert(QUESTIONS.every(q => q.opts.length === 4 && q.ans >= 0 && q.ans < 4), "보기/정답 형식");
 console.assert(UNIT_KEYS.every(u => QUESTIONS.some(q => q.unit === u)), "단원 누락");
 
-init();
+render();
 </script>
 </body>
 </html>
