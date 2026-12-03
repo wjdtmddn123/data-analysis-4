@@ -82,13 +82,18 @@ plt.show()
 a = df[df["배치"] == "로트A"]  # 조건 필터링으로 로트A 행만
 
 plt.plot(a["측정시각"], a["온도"])  # 기본
+plt.title("로트A 온도 — 기본")
+plt.xticks(rotation=45)  # 시각 글자 15개가 겹치므로 기울임
 plt.show()
 
 plt.plot(a["측정시각"], a["온도"], color="green")  # 색
+plt.title("로트A 온도 — 색")
+plt.xticks(rotation=45)
 plt.show()
 
 plt.plot(a["측정시각"], a["온도"], color="red", linestyle="--", marker="o")  # 점선+마커
-plt.xticks(rotation=45)  # 가로축 글자가 겹쳐서 45도 기울임
+plt.title("로트A 온도 — 점선·마커 (10:10, 11:00 급락 = 승온)")
+plt.xticks(rotation=45)
 plt.show()
 # ※ 슬라이드 정답은 세 plot 을 show 한 번에 그려 한 그림에 겹침 → 여기선 따로 보이게 show 를 나눔
 
@@ -99,14 +104,17 @@ plt.show()
 c = df[df["배치"] == "로트C"]
 
 plt.plot(c["측정시각"], c["온도"], marker="o")  # 로트C 추세
+plt.title("로트C 온도 추세")
 plt.xticks(rotation=45)
 plt.show()
 
 plt.plot(a["측정시각"], a["온도"], label="로트A")  # label = 이름 적어두기
 plt.plot(c["측정시각"], c["온도"], label="로트C")
 plt.legend()  # legend = 이름 보여주기 (빠뜨리면 범례 안 나옴)
+plt.title("로트A vs 로트C 온도")
 plt.xticks(rotation=45)
 plt.show()
+# ※ 로트C 는 09:00 측정값이 없어 선이 09:10 부터 시작함 (데이터 14행)
 
 
 # =====================================================================
@@ -132,6 +140,7 @@ plt.title("로트A vs 로트C 온도 변화")  # ③ 꾸미기
 plt.xlabel("측정시각")
 plt.ylabel("온도(℃)")
 plt.legend(loc="lower left")  # loc: upper/lower + left/right, 생략하면 'best'(자동)
+plt.grid(True, alpha=0.3)  # 선이 오르내릴 때 값 읽기 쉽게
 plt.show()  # ⑤ 보여주기
 
 
@@ -146,6 +155,7 @@ plt.title("로트별 온도 비교")
 plt.xlabel("측정시각")
 plt.ylabel("온도(℃)")
 plt.legend()
+plt.grid(True, alpha=0.3)
 plt.savefig(os.path.join(OUT, "17_01_로트별_온도.png"))  # ④ 저장은 show 바로 앞
 plt.show()
 print("저장 확인:", os.path.exists(os.path.join(OUT, "17_01_로트별_온도.png")))
@@ -155,13 +165,24 @@ print("저장 확인:", os.path.exists(os.path.join(OUT, "17_01_로트별_온도
 # 실습 6 — 한 로트의 여러 센서를 한 그래프에 (자유 변형)
 # =====================================================================
 # 값의 크기가 너무 다르면(온도 ~860, OP ~80, CP ~0.45) 작은 선이 바닥에 깔려 안 보임
-# → 슬라이드처럼 배수를 곱하거나 빼서 비슷한 높이로 맞춤 (범례에 꼭 표시!)
+# 슬라이드 방법: 배수를 곱해 높이만 맞춤 (진동 × 20)
+#   → 이 데이터에선 실패: 높이는 맞아도 '흔들리는 폭'이 달라서 온도·CP 선이 평평하게 깔림
+#      (온도는 ±2℃, OP는 ±30 움직임)
+# 더 나은 방법: 표준화(z) = (값 - 평균) / 표준편차   ← NumPy 단원에서 배운 것
+#   → 모든 센서가 '평소보다 몇 표준편차 높은가/낮은가'라는 같은 자로 바뀜
+#      0 = 평소, +2 = 평소보다 꽤 높음, -2 = 꽤 낮음
 plt.figure(figsize=(10, 4))
-plt.plot(c["측정시각"], c["온도"] - 800, label="온도(-800)", marker="o")
-plt.plot(c["측정시각"], c["OP값"], label="OP값", marker="s")
-plt.plot(c["측정시각"], c["CP값"] * 200, label="CP값(200배)", marker="^")
-plt.title("로트C 센서 종합")
+for col, m in [("온도", "o"), ("OP값", "s"), ("CP값", "^")]:
+    z = (c[col] - c[col].mean()) / c[col].std()
+    plt.plot(c["측정시각"], z, label=col, marker=m)
+plt.axhline(0, color="gray", linewidth=0.8)  # 0 = 각 센서의 평균
+plt.title("로트C 센서 종합 (표준화)")
 plt.xlabel("측정시각")
-plt.ylabel("측정값(보정)")
+plt.ylabel("표준화 값 (평균=0)")
 plt.legend()
+plt.grid(True, alpha=0.3)
+plt.xticks(rotation=45)
 plt.show()
+# 읽는 법: 09:20 온도가 내려가면 OP값은 올라가고, 09:30 온도가 치솟으면 OP값은 바닥으로
+#          → 온도와 OP는 반대로 움직임 (온도가 낮으면 출력을 올리는 제어 관계)
+#          CP값은 09:10 한 번 튄 뒤로는 0 근처에서 거의 안 움직임

@@ -82,10 +82,14 @@ plt.show()
 # =====================================================================
 # 실습 2 — 판정별 산점도로 위험 영역 찾기
 # =====================================================================
-sns.scatterplot(data=df, x="소입로온도", y="CP값", hue="판정")
-plt.title("판정별 소입로온도-CP값 관계")
+sns.scatterplot(data=df, x="소입로온도", y="제어출력", hue="판정")
+plt.title("판정별 소입로온도-제어출력 관계")
 plt.show()
 # 이상(주황) 점이 어느 구석에 모여 있는지 → 그 좌표대가 '위험 영역' 후보
+# 읽는 법: 이상 점은 가운데(860℃)가 아니라 왼쪽 끝(855℃ 미만)·오른쪽 끝(866℃ 초과)에 몰림
+#          → 온도가 정상 범위를 '양쪽으로' 벗어날 때 이상이 생김
+#          왼쪽 위 = 출력을 100까지 올려도 온도가 못 따라옴 / 오른쪽 아래 = 출력 0인데도 온도가 넘침
+# ※ y 를 CP값으로 하면 CP 이상치 2개 때문에 점이 가로 한 줄로 찌그러져서 제어출력으로 바꿈
 
 
 # =====================================================================
@@ -112,6 +116,8 @@ for a, b in [("소입로온도", "제어출력"), ("소입로온도", "CP값"), 
 # =====================================================================
 fig, axes = plt.subplots(1, 3, figsize=(15, 4))  # axes[0], axes[1], axes[2]
 sns.countplot(data=df, x="라인", hue="라인", palette="Set2", legend=False, ax=axes[0])
+for 막대묶음 in axes[0].containers:
+    axes[0].bar_label(막대묶음)
 sns.histplot(data=df, x="소입로온도", bins=20, kde=True, ax=axes[1])
 sns.boxplot(data=df, y="제어출력", ax=axes[2])
 axes[0].set_title("라인별 개수")  # subplots 에서는 plt.title 대신 ax.set_title
@@ -125,10 +131,10 @@ plt.show()
 # 실습 5 — 종합 리포트 ② 산점도·heatmap (1×2)
 # =====================================================================
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-sns.scatterplot(data=df, x="소입로온도", y="CP값", hue="판정", ax=axes[0])
+sns.scatterplot(data=df, x="소입로온도", y="제어출력", hue="판정", ax=axes[0])
 sns.heatmap(df.corr(numeric_only=True), annot=True, fmt=".2f",
             cmap="coolwarm", center=0, ax=axes[1])
-axes[0].set_title("판정별 온도-CP값")
+axes[0].set_title("판정별 온도-제어출력")
 axes[1].set_title("센서 상관관계")
 plt.tight_layout()
 plt.show()
@@ -140,7 +146,7 @@ plt.show()
 fig, axes = plt.subplots(2, 2, figsize=(14, 10))  # 2×2 는 axes[행][열]
 sns.histplot(data=df, x="소입로온도", bins=20, kde=True, ax=axes[0][0])
 sns.boxplot(data=df, x="라인", y="제어출력", ax=axes[0][1])
-sns.scatterplot(data=df, x="소입로온도", y="CP값", hue="판정", ax=axes[1][0])
+sns.scatterplot(data=df, x="소입로온도", y="제어출력", hue="판정", ax=axes[1][0])
 sns.heatmap(df.corr(numeric_only=True), annot=True, fmt=".2f",
             cmap="coolwarm", center=0, ax=axes[1][1])
 axes[0][0].set_title("① 분포 — 정상 범위 확인")  # 제목에 목적까지

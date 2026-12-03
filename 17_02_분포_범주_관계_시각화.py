@@ -16,6 +16,8 @@
       - plt.barh : 가로 막대 (이름이 길거나 많을 때, 단위는 xlabel 에)
       - plt.xticks(rotation=45) : 긴 이름 기울이기
       - ★ 세로축은 0부터 — 중간에서 시작하면 작은 차이가 과장됨(데이터 왜곡)
+      - 값이 비슷해 차이가 안 보이면: 막대 위 값 표시 plt.bar_label(막대, fmt="%.1f")
+        + '평균과의 차이'를 막대로 그리기 (0이 진짜 기준이라 왜곡 없음)
       - 값 크기 순으로 정렬하면 맨 앞이 가장 문제인 항목
 
 3. 막대 vs 히스토그램
@@ -67,20 +69,38 @@ df = pd.read_csv(dp("17_열처리.csv"), encoding="utf-8-sig")
 평균 = df.groupby("배치")["온도"].mean()  # Series: index=배치 이름, values=평균
 print(평균.round(2))
 
-plt.bar(평균.index, 평균.values)
+막대 = plt.bar(평균.index, 평균.values)
+plt.bar_label(막대, fmt="%.1f")  # 막대 위에 정확한 값 (슬라이드의 plt.text 를 한 줄로)
 plt.title("배치별 평균 온도")
 plt.ylabel("온도(℃)")
 plt.show()
-# ↑ 막대가 거의 똑같아 보임 = 세로축이 0부터라서 정직한 그림. 차이가 작다는 뜻!
+# ↑ 막대가 거의 똑같아 보임 = 세로축이 0부터라서 정직한 그림.
+#   실제 차이가 최대 2℃(860℃ 중 0.2%)뿐이라 높이로는 안 보이는 것 → 그래서 값 표시가 필요
+
+# 차이를 '눈으로' 보고 싶다면?
+#   ❌ 세로축을 850부터 자르기 → 2℃ 차이가 몇 배로 과장 (슬라이드: 데이터 왜곡)
+#   ✅ '전체 평균과의 차이'를 막대로 → 0 이 진짜 기준점이라 정직하면서도 차이가 확 보임
+전체평균 = df["온도"].mean()
+차이 = 평균 - 전체평균
+막대 = plt.bar(차이.index, 차이.values,
+              color=["blue" if v < 0 else "red" for v in 차이.values])  # 평균보다 낮으면 파랑, 높으면 빨강
+plt.bar_label(막대, fmt="%+.2f")  # + 기호까지 표시
+plt.axhline(0, color="black", linewidth=0.8)  # 0 = 전체 평균선
+plt.title(f"배치별 평균 온도 — 전체 평균({전체평균:.1f}℃) 대비")
+plt.ylabel("전체 평균과의 차이(℃)")
+plt.show()
+# 읽는 법: 로트A 는 전체 평균보다 1.11℃ 낮고, 로트C 는 0.89℃ 높음 → 로트C 가 가장 뜨겁게 운전됨
 
 # 가장 뜨거운 배치만 빨강으로 강조 (슬라이드는 리스트를 손으로 썼지만 계산해서 만들면 안 틀림)
 색 = ["red" if v == 평균.max() else "blue" for v in 평균.values]
-plt.bar(평균.index, 평균.values, color=색, width=0.5)
+막대 = plt.bar(평균.index, 평균.values, color=색, width=0.5)
+plt.bar_label(막대, fmt="%.1f")
 plt.title("배치별 평균 온도 (최고 강조)")
 plt.ylabel("온도(℃)")
 plt.show()
 
-plt.barh(평균.index, 평균.values)  # 가로 막대
+막대 = plt.barh(평균.index, 평균.values)  # 가로 막대
+plt.bar_label(막대, fmt="%.1f", label_type="center", color="white")  # 끝에 두면 잘려서 가운데
 plt.title("배치별 평균 온도 (가로)")
 plt.xlabel("온도(℃)")  # 가로 막대는 값이 가로 → 단위는 xlabel
 plt.show()
@@ -91,14 +111,16 @@ plt.show()
 # =====================================================================
 상태 = df["상태"].value_counts()
 print(상태)  # 정상 42, 승온 2
-plt.bar(상태.index, 상태.values)
+막대 = plt.bar(상태.index, 상태.values)
+plt.bar_label(막대)  # 개수는 정수라 fmt 생략
 plt.title("상태별 개수")
 plt.ylabel("개수")
 plt.show()
 
 op = df.groupby("배치")["OP값"].mean()
 print(op.round(2))
-plt.bar(op.index, op.values)
+막대 = plt.bar(op.index, op.values)
+plt.bar_label(막대, fmt="%.1f")
 plt.title("배치별 평균 OP값")
 plt.ylabel("OP값")
 plt.show()
@@ -107,9 +129,11 @@ plt.show()
 # =====================================================================
 # 실습 3 — 히스토그램 직접 그리기 (bins 바꿔 보기)
 # =====================================================================
-for b in [None, 5, 20]:  # None = 자동(기본 10), 5 = 굵게, 20 = 잘게
-    plt.hist(df["온도"]) if b is None else plt.hist(df["온도"], bins=b)
-    plt.title(f"온도 분포 (bins={b or '자동'})")
+for b in [10, 5, 20]:  # 10 = 기본값(bins 생략과 같음), 5 = 굵게, 20 = 잘게
+    # edgecolor: 막대 테두리 — 없으면 높이가 같은 이웃 막대가 붙어서 '넓은 막대 하나'로 보임
+    개수, 구간, 막대 = plt.hist(df["온도"], bins=b, edgecolor="white")  # hist 는 (개수, 구간경계, 막대) 를 돌려줌
+    plt.bar_label(막대, labels=[int(v) if v else "" for v in 개수])  # 0개 구간은 숫자 생략
+    plt.title(f"온도 분포 (bins={b}, 구간폭 {구간[1] - 구간[0]:.2f}℃)")
     plt.xlabel("온도(℃)")
     plt.ylabel("개수")
     plt.show()
@@ -118,13 +142,21 @@ for b in [None, 5, 20]:  # None = 자동(기본 10), 5 = 굵게, 20 = 잘게
 # =====================================================================
 # 실습 4 — 분포를 숫자로 해석 (평균·표준편차·이상 후보)
 # =====================================================================
-plt.hist(df["온도"], bins=8)
-plt.title("온도 분포")
+# 숫자(평균·표준편차·기준)를 그래프 위에 선으로 올리면 해석 3단계가 눈에 보임
+m, s = df["온도"].mean(), df["온도"].std()
+개수, 구간, 막대 = plt.hist(df["온도"], bins=8, edgecolor="white")
+plt.bar_label(막대, labels=[int(v) if v else "" for v in 개수])
+plt.axvline(m, color="black", label=f"평균 {m:.1f}℃")  # 중심
+plt.axvline(m - s, color="gray", linestyle=":", label=f"±1 표준편차 ({s:.1f}℃)")  # 퍼짐
+plt.axvline(m + s, color="gray", linestyle=":")
+plt.axvline(855, color="red", linestyle="--", label="855℃ 기준")  # 이상
+plt.title("온도 분포 — 중심·퍼짐·이상")
 plt.xlabel("온도(℃)")
 plt.ylabel("개수")
+plt.legend()
 plt.show()
 
-print("평균:", round(df["온도"].mean(), 1), "표준편차:", round(df["온도"].std(), 1))
+print("평균:", round(m, 1), "표준편차:", round(s, 1))
 # 이 데이터는 '너무 낮은 온도'(승온 중)가 문제 → 왼쪽 꼬리를 필터링
 낮은온도 = df[df["온도"] < 855]
 print("855℃ 미만:", len(낮은온도), "건")
@@ -135,7 +167,11 @@ print(낮은온도)
 # 실습 5 — 산점도로 관계 보기 + 상태별 색 + 기준선
 # =====================================================================
 plt.scatter(df["OP값"], df["온도"])
+plt.title("OP값과 온도의 관계 — 기본")
+plt.xlabel("OP값")
+plt.ylabel("온도(℃)")
 plt.show()
+# 읽는 법: 점들이 오른쪽 아래로 → 음의 관계 (OP 출력이 높을수록 온도는 낮음)
 
 색 = df["상태"].map({"정상": "blue", "승온": "red"})  # 글자 → 색 이름으로 바꾸기
 plt.scatter(df["OP값"], df["온도"], color=색, alpha=0.6)
@@ -154,6 +190,17 @@ plt.title("온도와 CP값의 관계")
 plt.xlabel("온도(℃)")
 plt.ylabel("CP값")
 plt.show()
+# ↑ 0.607 짜리 점 하나 때문에 세로축이 늘어나 나머지 점이 바닥에 한 줄로 깔림
+
+# 이상치 하나가 그래프를 찌그러뜨릴 때: 따로 확인하고, 빼고 다시 그려 '나머지의 모양'을 봄
+print(df[df["CP값"] > 0.5])  # 빠지는 점이 무엇인지 꼭 먼저 확인 (지우는 게 아니라 그림에서만 제외)
+보통 = df[df["CP값"] <= 0.5]
+plt.scatter(보통["온도"], 보통["CP값"], alpha=0.6)
+plt.title("온도와 CP값의 관계 (CP 0.5 초과 1건 제외)")
+plt.xlabel("온도(℃)")
+plt.ylabel("CP값")
+plt.show()
+# 읽는 법: 이제 점이 퍼져 보이지만 뚜렷한 방향이 없음 → 온도와 CP값은 거의 관계없음
 
 
 # =====================================================================
@@ -171,21 +218,23 @@ print(int(secom2.isna().sum().sum()))  # 0 이면 처리 완료
 plt.figure(figsize=(12, 8))
 
 plt.subplot(2, 2, 1)  # 1번 칸: 분포
-plt.hist(secom2["소입로온도1존"], bins=15)
+plt.hist(secom2["소입로온도1존"], bins=15, edgecolor="white")
 plt.title("소입로온도1존 분포")
 
 plt.subplot(2, 2, 2)  # 2번 칸: 범주 개수
 vc = secom2["라인"].value_counts()
-plt.bar(vc.index, vc.values)
+plt.bar_label(plt.bar(vc.index, vc.values))  # 그리면서 바로 값 표시
 plt.title("라인별 개수")
 
 plt.subplot(2, 2, 3)  # 3번 칸: 관계
 plt.scatter(secom2["소입로온도1존"], secom2["소입로온도2존"], alpha=0.5)
 plt.title("1존-2존 온도 관계")
+plt.xlabel("1존(℃)")
+plt.ylabel("2존(℃)")
 
 plt.subplot(2, 2, 4)  # 4번 칸: 판정
 rc = secom2["result"].value_counts()
-plt.bar(rc.index, rc.values)
+plt.bar_label(plt.bar(rc.index, rc.values, color=["blue", "red"]))
 plt.title("판정 결과")
 
 plt.suptitle("열처리 공정 시각화 리포트")  # 전체 제목

@@ -186,9 +186,26 @@ print("토크 이상치", len(out), "개, 그중 고장", int(out["고장여부"
 plt.figure(figsize=(8, 6))
 sns.heatmap(ai[nc].corr(), annot=True, fmt=".2f", cmap="coolwarm", center=0)  # 컬럼 적어 annot 가능
 plt.title("AI4I 측정값 상관관계")
+plt.tight_layout()  # 긴 컬럼 이름(공구마모_min 등)이 왼쪽에서 잘리지 않게
 plt.show()
+# 읽는 법: 공기온도-공정온도 0.89(진한 빨강) = 거의 같이 움직임,
+#          고장여부 줄에서는 공구마모 0.22 가 가장 진함 → 고장과 가장 관련 큰 측정값
 
-sns.barplot(data=ai, x="제품타입", y="고장여부", hue="제품타입", palette="Set2", legend=False)
+ax = sns.barplot(data=ai, x="제품타입", y="고장여부", hue="제품타입",
+                 order=["L", "M", "H"], palette="Set2", legend=False)  # 등급 순서대로
+for 막대묶음 in ax.containers:
+    ax.bar_label(막대묶음, fmt="{:.1%}", label_type="center")  # 0.075 → 7.5%
 plt.title("제품타입별 고장 비율")
 plt.ylabel("고장 비율")
 plt.show()
+# 읽는 법: H 7.5% > M 6.1% > L 5.4% 이지만 오차선(세로선)이 서로 많이 겹침
+#          → 고장이 800건 중 48건뿐이라 이 차이는 우연일 수 있음 (불균형 데이터 주의)
+
+# 상관 1위인 공구마모를 고장 여부로 나눠 비교 — 숫자 0.22 가 그림으로 어떤 뜻인지 확인
+sns.boxplot(data=ai, x="고장여부", y="공구마모_min")
+plt.xticks([0, 1], ["정상(0)", "고장(1)"])
+plt.title("고장 여부별 공구마모")
+plt.ylabel("공구마모(분)")
+plt.show()
+# 읽는 법: 고장 그룹의 상자가 더 위에 있음 → 공구를 오래 쓸수록 고장이 많은 경향
+#          → 결론(행동): 공구마모가 일정 시간을 넘으면 교체하도록 점검 주기 정하기
