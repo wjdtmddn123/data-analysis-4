@@ -53,6 +53,12 @@
   .submit { text-align:center; margin-top:8px; }
   .submit .left { margin-top:8px; font-size:13px; color:var(--sub); }
   .score { margin-bottom:16px; }
+  details.hist { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:14px; font-size:14px; }
+  details.hist summary { cursor:pointer; font-weight:700; }
+  details.hist table { border-collapse:collapse; width:100%; margin-top:8px; font-size:13px; }
+  details.hist td, details.hist th { border-bottom:1px solid var(--line); padding:5px 4px; text-align:left; vertical-align:top; }
+  button.del { border:1px solid var(--no); color:var(--no); background:#fff; border-radius:8px; padding:2px 8px; font:inherit; font-size:12px; cursor:pointer; }
+  .hist .tools2 { margin-top:8px; text-align:right; }
   .empty { color:var(--sub); text-align:center; padding:30px 0; }
   @media (max-width:520px) { h1 { font-size:17px; } .card { padding:14px; } pre { font-size:12px; } }
 </style>
@@ -66,6 +72,7 @@
     </div>
     <div class="score" id="score"></div>
   </header>
+  <div id="history"></div>
   <div id="result"></div>
   <div id="list"></div>
   <div class="submit" id="submitBox"></div>
@@ -304,6 +311,15 @@ const picked = {};      // id -> 고른 보기 인덱스 (채점 전에는 바�
 let submitted = false;  // 채점했는지
 let onlyWrong = false;  // 채점 후 틀린 문제만 보기
 
+// 브라우저 localStorage 에 저장: 푸는 중인 답(새로고침해도 유지)과 제출 기록
+const KEY_NOW = "quiz_da_now", KEY_HIST = "quiz_da_history";
+function load(key, empty) { try { return JSON.parse(localStorage.getItem(key)) ?? empty; } catch { return empty; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+const saveNow = () => save(KEY_NOW, { picked, submitted });
+Object.assign(picked, load(KEY_NOW, {}).picked || {});
+submitted = !!load(KEY_NOW, {}).submitted;
+let records = load(KEY_HIST, []);
+
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -347,7 +363,7 @@ function renderResult() {
   }
   btns.appendChild(btn("처음부터 다시 풀기", "line", () => {
     Object.keys(picked).forEach(k => delete picked[k]);
-    submitted = false; onlyWrong = false;
+    submitted = false; onlyWrong = false; saveNow();
     render(); window.scrollTo(0, 0);
   }));
   r.appendChild(btns);
@@ -372,7 +388,7 @@ function card(q) {
       else if (i === picked[q.id]) b.classList.add("wrong");
     } else {
       if (picked[q.id] === i) b.classList.add("sel");
-      b.onclick = () => { picked[q.id] = i; c.replaceWith(card(q)); renderScore(); renderSubmit(); };
+      b.onclick = () => { picked[q.id] = i; saveNow(); c.replaceWith(card(q)); renderScore(); renderSubmit(); };
     }
     opts.appendChild(b);
   });
@@ -395,7 +411,15 @@ function renderSubmit() {
   const b = btn("제출하기", "main", () => {
     if (left.length && !confirm(`안 푼 문제가 ${left.length}개 있습니다. 그래도 제출하겠습니까?
 (안 푼 문제는 틀린 것으로 채점됩니다)`)) return;
-    submitted = true; render(); window.scrollTo(0, 0);
+    submitted = true;
+    const d = new Date(), z = (n) => String(n).padStart(2, "0");
+    records.unshift({
+      when: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`,
+      ok: QUESTIONS.filter(isRight).length, all: QUESTIONS.length, skipped: left.length,
+      wrong: QUESTIONS.filter(q => q.id in picked && !isRight(q)).map(q => q.id),
+    });
+    save(KEY_HIST, records); saveNow();
+    render(); window.scrollTo(0, 0);
   });
   box.appendChild(b);
   box.appendChild(el("div", "left", left.length
@@ -403,11 +427,49 @@ function renderSubmit() {
     : "모두 풀었습니다. 제출하기를 누르세요."));
 }
 
+function renderHistory() {
+  const box = $("history");
+  box.innerHTML = "";
+  const d = el("details", "hist");
+  d.appendChild(el("summary", null, `풀이 기록 (${records.length}회)`));
+  if (!records.length) {
+    d.appendChild(el("div", "left", "아직 제출한 기록이 없습니다."));
+  } else {
+    d.open = true;
+    const t = el("table");
+    const head = el("tr");
+    ["제출 시각", "점수", "안 푼 문제", "틀린 문제", ""].forEach(h => head.appendChild(el("th", null, h)));
+    t.appendChild(head);
+    records.forEach((h, i) => {
+      const tr = el("tr");
+      tr.appendChild(el("td", null, h.when));
+      tr.appendChild(el("td", null, `${h.ok} / ${h.all} (${Math.round(h.ok / h.all * 100)}점)`));
+      tr.appendChild(el("td", null, `${h.skipped}개`));
+      tr.appendChild(el("td", null, h.wrong.length ? h.wrong.map(n => "Q" + n).join(", ") : "-"));
+      const td = el("td");
+      td.appendChild(btn("삭제", "del", () => {
+        if (!confirm(`${h.when} 기록을 삭제할까요?`)) return;
+        records.splice(i, 1); save(KEY_HIST, records); renderHistory();
+      }));
+      tr.appendChild(td);
+      t.appendChild(tr);
+    });
+    d.appendChild(t);
+    const tools = el("div", "tools2");
+    tools.appendChild(btn("기록 전체 삭제", "del", () => {
+      if (!confirm(`풀이 기록 ${records.length}개를 모두 삭제할까요? 되돌릴 수 없습니다.`)) return;
+      records = []; save(KEY_HIST, records); renderHistory();
+    }));
+    d.appendChild(tools);
+  }
+  box.appendChild(d);
+}
+
 function render() {
   const list = $("list");
   list.innerHTML = "";
   QUESTIONS.filter(q => !onlyWrong || !isRight(q)).forEach(q => list.appendChild(card(q)));
-  renderScore(); renderResult(); renderSubmit();
+  renderScore(); renderResult(); renderSubmit(); renderHistory();
 }
 
 $("unitLine").textContent = UNIT_KEYS.map(u => `${u} ${UNITS[u]}`).join(" / ");
