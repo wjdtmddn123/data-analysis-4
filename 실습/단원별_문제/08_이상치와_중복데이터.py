@@ -33,6 +33,16 @@ s = pd.Series([12, 13, 13, 14, 15, 15, 16, 17, 40])
 
 # 여기에 작성
 
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 값을 작은 순으로 줄 세웠을 때 25% 지점과 75% 지점의 값을 구하고, 그 차이를 계산합니다.
+#   힌트 2: s.quantile(비율) 은 그 비율 지점의 값을 돌려줍니다. 25% 는 0.25.
+#   힌트 3: q1 = s.quantile(____)
+#           q3 = s.quantile(____)
+#           iqr = q3 - q1
+#   마지막 힌트: q1 = s.quantile(0.25)
+#                q3 = s.quantile(0.75)
+#                print("Q1:", q1, " Q3:", q3, " IQR:", q3 - q1)
+
 
 # =====================================================================
 # 문제 2. 완전히 똑같은 줄 세기  (쉬움)
@@ -66,9 +76,37 @@ cast = pd.read_csv(dp("16_diecasting.csv"), encoding="utf-8-sig")
 
 # 여기에 작성
 
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 문제 1 처럼 Q1·Q3·IQR 을 구한 뒤 경계 두 개를 계산하고,
+#           '아래 경계보다 작거나 위 경계보다 큰' 줄을 표시합니다. 그다음 상태 열과 겹쳐 셉니다.
+#   힌트 2: 유효 개수는 count(), 반올림은 round(x, 4).
+#           '또는' 은 |, '그리고' 는 & 를 쓰고 양쪽 조건을 괄호로 감쌉니다. (or/and 는 에러)
+#           표시된 줄의 샷 번호는 cast.loc[far, "샷"].tolist().
+#   힌트 3: ① cycle = cast["사이클타임"]
+#              c1, c3 = cycle.quantile(0.25), cycle.quantile(0.75)
+#              clo = c1 - 1.5 * (c3 - c1)
+#              chi = ______________________
+#           ② far = (cycle < clo) | (_________)
+#   힌트 4: ③ (far & (cast["상태"] == 0)).sum() 처럼 두 조건을 & 로 겹쳐 셉니다.
+#   마지막 힌트:
+#           chi = c3 + 1.5 * (c3 - c1)
+#           far = (cycle < clo) | (cycle > chi)
+#           print("경계:", round(clo, 4), "~", round(chi, 4))
+#           print("경계 밖 샷:", cast.loc[far, "샷"].tolist())
+#           print("경계 밖이면서 상태 0(정상):", int((far & (cast["상태"] == 0)).sum()), "줄")
+#           print("상태 1 전체", int((cast["상태"] == 1).sum()), "줄 중 경계 밖:", int((far & (cast["상태"] == 1)).sum()), "줄")
+
 
 # =====================================================================
 # 문제 4. 처리 세 가지 - 지우기 / clip / 빈 칸으로  (보통)
+
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 줄마다 '앞에 똑같은 줄이 있었나' 를 True/False 로 만들고 True 개수를 셉니다.
+#   힌트 2: cast.duplicated() 는 두 번째로 나온 똑같은 줄부터 True 를 줍니다. 개수는 .sum().
+#   힌트 3: print("중복 줄:", int(cast.__________().sum()))
+#   마지막 힌트: print("중복 줄:", int(cast.duplicated().sum()))
+
+
 # =====================================================================
 # 문제 3 의 경계와 far 를 그대로 씁니다.
 # ① 경계 밖 줄을 지운 표(kept): shape 전 -> 후, 상태 1 줄 수 전 -> 후
@@ -84,6 +122,23 @@ cast = pd.read_csv(dp("16_diecasting.csv"), encoding="utf-8-sig")
 #   mask 후 빈 칸: 14 -> 20
 
 # 여기에 작성
+
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 은 far 가 아닌 줄만 고르기, ② 는 범위를 벗어난 값을 범위 끝으로 자르기,
+#           ④ 는 far 인 자리만 빈 칸으로 바꾸기. ③ 은 빈 칸끼리 비교하면 어떻게 되는지가 핵심입니다.
+#   힌트 2: ~far 는 True/False 를 뒤집습니다. s.clip(lower=, upper=) 는 범위 밖 값을 경계값으로,
+#           s.mask(조건) 은 조건이 True 인 자리를 빈 칸으로 바꿉니다.
+#           빈 칸(NaN) != 빈 칸 은 True 라서, 빈 칸을 빼려면 & cycle.notna() 를 붙입니다.
+#   힌트 3: kept = cast.loc[____].copy()
+#           squeezed = cycle.clip(lower=____, upper=____)
+#           blanked = cycle.____(far)
+#   힌트 4: ③ int((cycle != squeezed).sum()) 과 int(((cycle != squeezed) & cycle.______()).sum())
+#   마지막 힌트:
+#           kept = cast.loc[~far].copy()
+#           squeezed = cycle.clip(lower=clo, upper=chi)
+#           blanked = cycle.mask(far)
+#           print("clip 으로 바뀐 칸 (빈 칸 제외):", int(((cycle != squeezed) & cycle.notna()).sum()))
+#           print("mask 후 빈 칸:", int(cycle.isna().sum()), "->", int(blanked.isna().sum()))
 
 
 # =====================================================================
@@ -111,64 +166,7 @@ cast = pd.read_csv(dp("16_diecasting.csv"), encoding="utf-8-sig")
 
 # 여기에 작성
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: 값을 작은 순으로 줄 세웠을 때 25% 지점과 75% 지점의 값을 구하고, 그 차이를 계산합니다.
-#   힌트 2: s.quantile(비율) 은 그 비율 지점의 값을 돌려줍니다. 25% 는 0.25.
-#   힌트 3: q1 = s.quantile(____)
-#           q3 = s.quantile(____)
-#           iqr = q3 - q1
-#   마지막 힌트: q1 = s.quantile(0.25)
-#                q3 = s.quantile(0.75)
-#                print("Q1:", q1, " Q3:", q3, " IQR:", q3 - q1)
-#
-# [문제 2]
-#   힌트 1: 줄마다 '앞에 똑같은 줄이 있었나' 를 True/False 로 만들고 True 개수를 셉니다.
-#   힌트 2: cast.duplicated() 는 두 번째로 나온 똑같은 줄부터 True 를 줍니다. 개수는 .sum().
-#   힌트 3: print("중복 줄:", int(cast.__________().sum()))
-#   마지막 힌트: print("중복 줄:", int(cast.duplicated().sum()))
-#
-# [문제 3]
-#   힌트 1: 문제 1 처럼 Q1·Q3·IQR 을 구한 뒤 경계 두 개를 계산하고,
-#           '아래 경계보다 작거나 위 경계보다 큰' 줄을 표시합니다. 그다음 상태 열과 겹쳐 셉니다.
-#   힌트 2: 유효 개수는 count(), 반올림은 round(x, 4).
-#           '또는' 은 |, '그리고' 는 & 를 쓰고 양쪽 조건을 괄호로 감쌉니다. (or/and 는 에러)
-#           표시된 줄의 샷 번호는 cast.loc[far, "샷"].tolist().
-#   힌트 3: ① cycle = cast["사이클타임"]
-#              c1, c3 = cycle.quantile(0.25), cycle.quantile(0.75)
-#              clo = c1 - 1.5 * (c3 - c1)
-#              chi = ______________________
-#           ② far = (cycle < clo) | (_________)
-#   힌트 4: ③ (far & (cast["상태"] == 0)).sum() 처럼 두 조건을 & 로 겹쳐 셉니다.
-#   마지막 힌트:
-#           chi = c3 + 1.5 * (c3 - c1)
-#           far = (cycle < clo) | (cycle > chi)
-#           print("경계:", round(clo, 4), "~", round(chi, 4))
-#           print("경계 밖 샷:", cast.loc[far, "샷"].tolist())
-#           print("경계 밖이면서 상태 0(정상):", int((far & (cast["상태"] == 0)).sum()), "줄")
-#           print("상태 1 전체", int((cast["상태"] == 1).sum()), "줄 중 경계 밖:", int((far & (cast["상태"] == 1)).sum()), "줄")
-#
-# [문제 4]
-#   힌트 1: ① 은 far 가 아닌 줄만 고르기, ② 는 범위를 벗어난 값을 범위 끝으로 자르기,
-#           ④ 는 far 인 자리만 빈 칸으로 바꾸기. ③ 은 빈 칸끼리 비교하면 어떻게 되는지가 핵심입니다.
-#   힌트 2: ~far 는 True/False 를 뒤집습니다. s.clip(lower=, upper=) 는 범위 밖 값을 경계값으로,
-#           s.mask(조건) 은 조건이 True 인 자리를 빈 칸으로 바꿉니다.
-#           빈 칸(NaN) != 빈 칸 은 True 라서, 빈 칸을 빼려면 & cycle.notna() 를 붙입니다.
-#   힌트 3: kept = cast.loc[____].copy()
-#           squeezed = cycle.clip(lower=____, upper=____)
-#           blanked = cycle.____(far)
-#   힌트 4: ③ int((cycle != squeezed).sum()) 과 int(((cycle != squeezed) & cycle.______()).sum())
-#   마지막 힌트:
-#           kept = cast.loc[~far].copy()
-#           squeezed = cycle.clip(lower=clo, upper=chi)
-#           blanked = cycle.mask(far)
-#           print("clip 으로 바뀐 칸 (빈 칸 제외):", int(((cycle != squeezed) & cycle.notna()).sum()))
-#           print("mask 후 빈 칸:", int(cycle.isna().sum()), "->", int(blanked.isna().sum()))
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: 문제 3 의 경계 계산을 함수 하나로 묶고, 다섯 열에 반복해서 씁니다.
 #           '한 열이라도' 는 처음엔 전부 False 인 열에서 시작해 열마다 '또는' 으로 합칩니다.
 #   힌트 2: def 로 함수, return 으로 결과 돌려주기. 전부 False 인 열은 pd.Series(False, index=weld.index).
@@ -189,3 +187,4 @@ cast = pd.read_csv(dp("16_diecasting.csv"), encoding="utf-8-sig")
 #           print("중복 줄:", int(weld.duplicated().sum()), "/ 짝까지 모두:", int(weld.duplicated(keep=False).sum()))
 #           weld_clean = weld.drop_duplicates()
 #           print("중복 제거 후 통전전류 경계 밖:", int(far_mark(weld_clean["통전전류"]).sum()))
+

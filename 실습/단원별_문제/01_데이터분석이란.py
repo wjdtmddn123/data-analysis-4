@@ -45,6 +45,17 @@ print("=" * 50)
 print("[문제 1]")
 temps = [861.9, 858.4, 858.7, 860.7, 859.1, 860.2, 860.1, 852.1, 859.7, 857.8]
 # 여기에 작성
+print("앞 3개:", temps[:3])
+print("뒤 2개:", temps[-2:])
+
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 리스트에서 '여러 칸을 한 번에 잘라 오는' 방법이 필요합니다. 번호는 0 부터 셉니다.
+#   힌트 2: 슬라이싱 리스트[시작:끝] - 끝 번호 칸은 포함되지 않습니다.
+#           시작이나 끝을 비우면 '처음부터' / '끝까지'. 음수 번호는 뒤에서 셉니다(-1 이 맨 끝).
+#   힌트 3: print("앞 3개:", temps[ : ])   <- 앞은 '처음부터 3 전까지'
+#           print("뒤 2개:", temps[ : ])   <- 뒤는 '뒤에서 2번째부터 끝까지'
+#   마지막 힌트: print("앞 3개:", temps[:3])
+#                print("뒤 2개:", temps[___:])   <- 뒤에서 2번째 번호를 넣으세요
 
 
 # ---------------------------------------------------------------------
@@ -58,6 +69,25 @@ temps = [861.9, 858.4, 858.7, 860.7, 859.1, 860.2, 860.1, 852.1, 859.7, 857.8]
 print("=" * 50)
 print("[문제 2]")
 # 여기에 작성
+with open(PROC, encoding="utf-8-sig") as f:
+    r = csv.reader(f)
+    header = next(r)
+    rows = list(r)
+print("행 수:", len(rows), "/ 열 수:", len(header))
+
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 파일을 열고 -> 줄 단위로 읽고 -> 첫 줄(열 이름)만 따로 떼어 냅니다.
+#           행 수는 데이터 줄의 개수, 열 수는 열 이름의 개수입니다.
+#   힌트 2: with open(경로, encoding="utf-8-sig") as f: 로 열고,
+#           csv.reader(f) 가 줄을 하나씩 리스트로 쪼개 줍니다.
+#           next(...) 는 '한 줄만 꺼내기', list(...) 는 '남은 줄 전부 리스트로', len() 은 개수.
+#   힌트 3: with open(PROC, encoding="utf-8-sig") as f:
+#               r = csv.reader(f)
+#               header = ____(r)
+#               rows = ____(r)
+#           print("행 수:", ____, "/ 열 수:", ____)
+#   마지막 힌트: header = next(r) / rows = list(r) 를 with 안에 쓰고,
+#                print("행 수:", len(rows), "/ 열 수:", len(____))
 
 
 # ---------------------------------------------------------------------
@@ -79,6 +109,45 @@ print("[문제 2]")
 print("=" * 50)
 print("[문제 3]")
 # 여기에 작성
+with open(LOT, encoding="utf-8-sig") as f:
+    r = csv.reader(f)
+    next(r)
+    lot_rows = list(r)
+
+
+def stat(values):
+    m = sum(values) / len(values)
+    return {
+        "개수": len(values),
+        "평균": round(m, 2),
+        "최대": max(values),
+        "최소": min(values),
+        "흔들림": round(sum(abs(v - m) for v in values) / len(values), 2),
+    }
+
+
+total = 0
+for lot in ("로트A", "로트B", "로트C"):
+    s = stat([float(row[3]) for row in lot_rows if row[1] == lot])
+    print(lot, s)
+
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 은 문제 2를 그대로 따라 하고 파일 이름만 LOT 로.
+#           ② 는 '숫자 리스트 -> 결과 딕셔너리' 를 돌려주는 함수, ③ 은 배치 이름 3개를 돌면서 그 함수를 부르기.
+#   힌트 2: ② def stat(values): ... return {...} / 합 sum(), 개수 len(), 최대 max(), 최소 min(),
+#              부호 없애기 abs(), 반올림 round(값, 2)
+#           ③ for lot in ("로트A", "로트B", "로트C"): 로 돌고,
+#              리스트 컴프리헨션 [식 for row in 리스트 if 조건] 으로 그 배치 줄의 OP값만 골라 float() 로 숫자로.
+#   힌트 3: def stat(values):
+#               m = sum(values) / len(values)
+#               return {"개수": ____, "평균": round(m, 2), "최대": ____, "최소": ____,
+#                       "흔들림": round(sum(abs(v - m) for v in values) / ____, 2)}
+#           for lot in ("로트A", "로트B", "로트C"):
+#               s = stat([float(row[__]) for row in lot_rows if row[__] == lot])
+#               print(lot, s)
+#   마지막 힌트: ④ 는 반복 전에 total = 0 을 두고, 반복 안에서 total += s["개수"],
+#                반복이 끝난 뒤 print("검산:", total, "/ 전체", len(lot_rows))
+#                ③ 의 칸 번호: OP값은 3번, 배치는 1번 -> float(row[3]) ... if row[1] == lot
 
 
 # ---------------------------------------------------------------------
@@ -98,6 +167,24 @@ print("[문제 3]")
 print("=" * 50)
 print("[문제 4]")
 # 여기에 작성
+
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 은 일부러 오류를 내고 '멈추지 않게 받아 내는' 문법이 필요합니다.
+#           ②③ 은 줄마다 '빈 칸인지 아닌지' 갈라서 다르게 처리합니다.
+#   힌트 2: ① try: ... except ValueError as e: -> type(e).__name__ 이 오류 이름, e 가 메시지
+#           ②③ for 문 + if row[5] == "" (빈 칸) / else, 리스트에 .append()
+#   힌트 3: ① try:
+#                 w = [float(row[5]) for row in rows]
+#             except ValueError as e:
+#                 print("그냥 하면:", ____, "-", e)
+#           ② w_skip = []
+#             for row in rows:
+#                 if row[5] != "":
+#                     w_skip.append(____)
+#   마지막 힌트: ② print("건너뛰기:", len(w_skip), "개로 평균", round(sum(w_skip) / len(w_skip), 2))
+#                ③ 빈 칸이면 w_zero.append(0.0), 아니면 w_zero.append(float(row[5])) 로 같은 모양
+#                ④ blank = len(rows) - len(w_skip)
+#                   print("검산:", len(w_skip), "+", blank, "=", len(w_skip) + blank, "/ 전체", len(rows))
 
 
 # ---------------------------------------------------------------------
@@ -128,70 +215,7 @@ print("=" * 50)
 print("[문제 5]")
 # 여기에 작성
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: 리스트에서 '여러 칸을 한 번에 잘라 오는' 방법이 필요합니다. 번호는 0 부터 셉니다.
-#   힌트 2: 슬라이싱 리스트[시작:끝] - 끝 번호 칸은 포함되지 않습니다.
-#           시작이나 끝을 비우면 '처음부터' / '끝까지'. 음수 번호는 뒤에서 셉니다(-1 이 맨 끝).
-#   힌트 3: print("앞 3개:", temps[ : ])   <- 앞은 '처음부터 3 전까지'
-#           print("뒤 2개:", temps[ : ])   <- 뒤는 '뒤에서 2번째부터 끝까지'
-#   마지막 힌트: print("앞 3개:", temps[:3])
-#                print("뒤 2개:", temps[___:])   <- 뒤에서 2번째 번호를 넣으세요
-#
-# [문제 2]
-#   힌트 1: 파일을 열고 -> 줄 단위로 읽고 -> 첫 줄(열 이름)만 따로 떼어 냅니다.
-#           행 수는 데이터 줄의 개수, 열 수는 열 이름의 개수입니다.
-#   힌트 2: with open(경로, encoding="utf-8-sig") as f: 로 열고,
-#           csv.reader(f) 가 줄을 하나씩 리스트로 쪼개 줍니다.
-#           next(...) 는 '한 줄만 꺼내기', list(...) 는 '남은 줄 전부 리스트로', len() 은 개수.
-#   힌트 3: with open(PROC, encoding="utf-8-sig") as f:
-#               r = csv.reader(f)
-#               header = ____(r)
-#               rows = ____(r)
-#           print("행 수:", ____, "/ 열 수:", ____)
-#   마지막 힌트: header = next(r) / rows = list(r) 를 with 안에 쓰고,
-#                print("행 수:", len(rows), "/ 열 수:", len(____))
-#
-# [문제 3]
-#   힌트 1: ① 은 문제 2를 그대로 따라 하고 파일 이름만 LOT 로.
-#           ② 는 '숫자 리스트 -> 결과 딕셔너리' 를 돌려주는 함수, ③ 은 배치 이름 3개를 돌면서 그 함수를 부르기.
-#   힌트 2: ② def stat(values): ... return {...} / 합 sum(), 개수 len(), 최대 max(), 최소 min(),
-#              부호 없애기 abs(), 반올림 round(값, 2)
-#           ③ for lot in ("로트A", "로트B", "로트C"): 로 돌고,
-#              리스트 컴프리헨션 [식 for row in 리스트 if 조건] 으로 그 배치 줄의 OP값만 골라 float() 로 숫자로.
-#   힌트 3: def stat(values):
-#               m = sum(values) / len(values)
-#               return {"개수": ____, "평균": round(m, 2), "최대": ____, "최소": ____,
-#                       "흔들림": round(sum(abs(v - m) for v in values) / ____, 2)}
-#           for lot in ("로트A", "로트B", "로트C"):
-#               s = stat([float(row[__]) for row in lot_rows if row[__] == lot])
-#               print(lot, s)
-#   마지막 힌트: ④ 는 반복 전에 total = 0 을 두고, 반복 안에서 total += s["개수"],
-#                반복이 끝난 뒤 print("검산:", total, "/ 전체", len(lot_rows))
-#                ③ 의 칸 번호: OP값은 3번, 배치는 1번 -> float(row[3]) ... if row[1] == lot
-#
-# [문제 4]
-#   힌트 1: ① 은 일부러 오류를 내고 '멈추지 않게 받아 내는' 문법이 필요합니다.
-#           ②③ 은 줄마다 '빈 칸인지 아닌지' 갈라서 다르게 처리합니다.
-#   힌트 2: ① try: ... except ValueError as e: -> type(e).__name__ 이 오류 이름, e 가 메시지
-#           ②③ for 문 + if row[5] == "" (빈 칸) / else, 리스트에 .append()
-#   힌트 3: ① try:
-#                 w = [float(row[5]) for row in rows]
-#             except ValueError as e:
-#                 print("그냥 하면:", ____, "-", e)
-#           ② w_skip = []
-#             for row in rows:
-#                 if row[5] != "":
-#                     w_skip.append(____)
-#   마지막 힌트: ② print("건너뛰기:", len(w_skip), "개로 평균", round(sum(w_skip) / len(w_skip), 2))
-#                ③ 빈 칸이면 w_zero.append(0.0), 아니면 w_zero.append(float(row[5])) 로 같은 모양
-#                ④ blank = len(rows) - len(w_skip)
-#                   print("검산:", len(w_skip), "+", blank, "=", len(w_skip) + blank, "/ 전체", len(rows))
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: ① 은 문제 3의 평균·흔들림 계산과 같은 일입니다(대상만 온도 1번 칸).
 #           ② 는 '평균과의 거리' 가 '흔들림 x k' 보다 큰 줄만 골라 세기, 그 안에서 다시 '이상' 만 세기.
 #   힌트 2: 거리 = abs(값 - 평균). 줄 고르기는 [row for row in rows if 조건],
@@ -208,3 +232,4 @@ print("[문제 5]")
 #   마지막 힌트: ① print("평균", round(avg1, 2), "/ 흔들림", round(spread1, 2))  (반복 전에)
 #                ② 조건의 빈칸은 k * spread1
 #                ④ print("파일 전체의 result=이상:", len([row for row in rows if row[7] == "이상"]), "건")
+

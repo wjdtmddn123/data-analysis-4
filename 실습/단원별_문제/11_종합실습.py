@@ -47,6 +47,13 @@ os.makedirs(OUT, exist_ok=True)
 print("[문제 1]")
 # 여기에 작성
 
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: csv 파일을 판다스 표로 읽는 함수가 있고, 표에는 '크기' 를 알려 주는 속성이 있습니다.
+#           한글이 든 이 파일은 인코딩을 지정해야 합니다(위 머리말 참고).
+#   힌트 2: pd.read_csv(경로, encoding="utf-8-sig") 로 읽고, 경로는 dp("파일명") 으로 만듭니다.
+#           크기는 표.shape  (괄호 없이 씀 - 함수가 아니라 속성)
+#   마지막 힌트: heat_raw = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig")
+#           print("크기:", heat_raw.____)
 
 
 # ---------------------------------------------------------------------
@@ -61,6 +68,10 @@ print("[문제 2]")
 heat_raw = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig")  # 준비
 # 여기에 작성
 
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 칸마다 '비었나?' 를 참/거짓으로 바꾼 뒤, 참의 개수를 셉니다. 한 번 세면 열별 개수, 한 번 더 세면 전체.
+#   힌트 2: 표.isna() = 칸마다 참/거짓, .sum() = 열별 합계. 열별 합계에 .sum() 을 한 번 더.
+#   마지막 힌트: print("빈 칸 총 개수:", int(heat_raw.isna().sum().____()))
 
 
 # ---------------------------------------------------------------------
@@ -85,6 +96,20 @@ print("[문제 3]")
 heat_raw = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig")  # 준비
 # 여기에 작성
 
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 앞 줄과 완전히 같은 줄 표시하고 세기 ② 그 줄 지우고 번호 다시 매기기
+#           ③ 열 이름 목록을 돌며 앞부분이 맞는 것만 ④ 열별 빈 칸 '비율' ⑤ 빈 칸 있는 줄 버리기 - 옵션 유무 비교
+#   힌트 2: ① .duplicated().sum()  ② .drop_duplicates().reset_index(drop=True)
+#           ③ 리스트 컴프리헨션 + 글자.startswith("sensor_")
+#           ④ 표[sensors].isna().mean()  - 참거짓의 평균 = 참의 비율
+#           ⑤ .dropna() 와 .dropna(thresh=20)  - thresh 는 '채워진 칸 수' 기준
+#   힌트 3: print("완전히 같은 줄:", int(heat_raw.duplicated().sum()))
+#           heat = heat_raw.drop_duplicates().reset_index(drop=____)
+#           sensors = [c for c in heat.columns if c.startswith("sensor_")]
+#           na_ratio = heat[sensors].isna().mean()
+#   마지막 힌트: 빈칸 = True
+#           print("빈 칸 20% 초과 센서:", [c for c in sensors if na_ratio[c] > ____])   <- 빈칸 = 0.20
+#           print("heat.dropna() 줄 수:", heat.dropna().shape[0])  (thresh=20 도 같은 모양)
 
 
 # ---------------------------------------------------------------------
@@ -113,6 +138,21 @@ print("[문제 4]")
 heat = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig").drop_duplicates().reset_index(drop=True)  # 준비
 # 여기에 작성
 
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 값별 개수 ② 25%·75% 자리 값으로 경계 두 개를 만들고, 경계 밖이면 참
+#           ③ '고른 것' 과 '진짜 이상' 을 '그리고' 로 겹쳐 세기 ④ 두 참거짓 열의 교차표
+#   힌트 2: ① value_counts().to_dict()  ② def 함수(values, k=1.5): / values.quantile(0.25)
+#           '또는' |, '그리고' &, '뒤집기' ~  조건마다 괄호 필수  ④ pd.crosstab(행, 열)
+#   힌트 3: def iqr_flags(values, k=1.5):
+#               q1 = values.quantile(0.25)
+#               q3 = values.quantile(0.75)
+#               iqr = q3 - q1
+#               return (values < ____) | (values > ____)
+#   힌트 4: picked = iqr_flags(heat["sensor_09"])
+#           is_bad = heat["판정"] == 1
+#           맞춤 = (picked & is_bad).sum()   놓침 = (~picked & is_bad).sum()   헛맞춤 = (____).sum()
+#   마지막 힌트: 빈칸 = q1 - k * iqr / q3 + k * iqr / picked & ~is_bad
+#           고른 줄 = picked.sum(),  교차표 = print(pd.crosstab(picked, heat["판정"]))
 
 
 # ---------------------------------------------------------------------
@@ -148,55 +188,7 @@ truth = ai4i["고장여부"] == 1
 
 print("문제 파일 끝까지 실행됨")
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: csv 파일을 판다스 표로 읽는 함수가 있고, 표에는 '크기' 를 알려 주는 속성이 있습니다.
-#           한글이 든 이 파일은 인코딩을 지정해야 합니다(위 머리말 참고).
-#   힌트 2: pd.read_csv(경로, encoding="utf-8-sig") 로 읽고, 경로는 dp("파일명") 으로 만듭니다.
-#           크기는 표.shape  (괄호 없이 씀 - 함수가 아니라 속성)
-#   마지막 힌트: heat_raw = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig")
-#           print("크기:", heat_raw.____)
-#
-# [문제 2]
-#   힌트 1: 칸마다 '비었나?' 를 참/거짓으로 바꾼 뒤, 참의 개수를 셉니다. 한 번 세면 열별 개수, 한 번 더 세면 전체.
-#   힌트 2: 표.isna() = 칸마다 참/거짓, .sum() = 열별 합계. 열별 합계에 .sum() 을 한 번 더.
-#   마지막 힌트: print("빈 칸 총 개수:", int(heat_raw.isna().sum().____()))
-#
-# [문제 3]
-#   힌트 1: ① 앞 줄과 완전히 같은 줄 표시하고 세기 ② 그 줄 지우고 번호 다시 매기기
-#           ③ 열 이름 목록을 돌며 앞부분이 맞는 것만 ④ 열별 빈 칸 '비율' ⑤ 빈 칸 있는 줄 버리기 - 옵션 유무 비교
-#   힌트 2: ① .duplicated().sum()  ② .drop_duplicates().reset_index(drop=True)
-#           ③ 리스트 컴프리헨션 + 글자.startswith("sensor_")
-#           ④ 표[sensors].isna().mean()  - 참거짓의 평균 = 참의 비율
-#           ⑤ .dropna() 와 .dropna(thresh=20)  - thresh 는 '채워진 칸 수' 기준
-#   힌트 3: print("완전히 같은 줄:", int(heat_raw.duplicated().sum()))
-#           heat = heat_raw.drop_duplicates().reset_index(drop=____)
-#           sensors = [c for c in heat.columns if c.startswith("sensor_")]
-#           na_ratio = heat[sensors].isna().mean()
-#   마지막 힌트: 빈칸 = True
-#           print("빈 칸 20% 초과 센서:", [c for c in sensors if na_ratio[c] > ____])   <- 빈칸 = 0.20
-#           print("heat.dropna() 줄 수:", heat.dropna().shape[0])  (thresh=20 도 같은 모양)
-#
-# [문제 4]
-#   힌트 1: ① 값별 개수 ② 25%·75% 자리 값으로 경계 두 개를 만들고, 경계 밖이면 참
-#           ③ '고른 것' 과 '진짜 이상' 을 '그리고' 로 겹쳐 세기 ④ 두 참거짓 열의 교차표
-#   힌트 2: ① value_counts().to_dict()  ② def 함수(values, k=1.5): / values.quantile(0.25)
-#           '또는' |, '그리고' &, '뒤집기' ~  조건마다 괄호 필수  ④ pd.crosstab(행, 열)
-#   힌트 3: def iqr_flags(values, k=1.5):
-#               q1 = values.quantile(0.25)
-#               q3 = values.quantile(0.75)
-#               iqr = q3 - q1
-#               return (values < ____) | (values > ____)
-#   힌트 4: picked = iqr_flags(heat["sensor_09"])
-#           is_bad = heat["판정"] == 1
-#           맞춤 = (picked & is_bad).sum()   놓침 = (~picked & is_bad).sum()   헛맞춤 = (____).sum()
-#   마지막 힌트: 빈칸 = q1 - k * iqr / q3 + k * iqr / picked & ~is_bad
-#           고른 줄 = picked.sum(),  교차표 = print(pd.crosstab(picked, heat["판정"]))
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: ① 고장 아님의 비율 = 다 '정상' 이라 답했을 때 맞힌 비율 ② 조건 두 개 '그리고', 그중 진짜 고장
 #           ③ 열끼리 곱한 새 열 -> 큰 순으로 정렬 -> 위 40줄 -> 고장 합계 ④ 막대 + 기준선 + 글자 + 저장
 #   힌트 2: ① (~truth).mean() * 100, round(값, 1)  ② (조건1) & (조건2), 맞춤 = (rule & truth).sum()
@@ -220,3 +212,4 @@ print("문제 파일 끝까지 실행됨")
 #           path = os.path.join(OUT, "11_종합실습_리포트.png")
 #           plt.title("...") -> plt.savefig(path) -> print("저장됐나:", os.path.exists(path)) -> plt.show()
 #           정확도: print("'전부 정상' 규칙의 정확도:", round(float((~truth).mean()) * 100, 1), "%")
+

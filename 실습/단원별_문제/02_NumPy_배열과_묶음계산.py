@@ -48,6 +48,13 @@ print("[문제 1]")
 a = np.array([12, 15, 11])
 # 여기에 작성
 
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 배열은 숫자 하나와 계산하면 '모든 칸에 한꺼번에' 적용됩니다. 리스트와 다른 점입니다.
+#   힌트 2: 산술 연산자 * 와 + 를 배열에 그대로 씁니다 (묶음 계산 = 벡터 연산).
+#   힌트 3: print("a * 3   :", ____)
+#           print("a + 100 :", ____)
+#   마지막 힌트: print("a * 3   :", a * 3) 처럼 계산식을 그대로 넣으면 됩니다. + 100 도 같은 모양.
+
 
 # ---------------------------------------------------------------------
 # 문제 2. (쉬움) reshape 로 접기
@@ -65,6 +72,15 @@ print("=" * 50)
 print("[문제 2]")
 seq = np.arange(18)
 # 여기에 작성
+
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 18개를 '행 x 열' 모양으로 다시 접는 일입니다. 행 x 열 이 18 이 되어야 합니다.
+#   힌트 2: 배열.reshape(행, 열) 은 모양만 바꾼 새 배열을 줍니다. 한쪽에 -1 을 쓰면 '알아서 계산'.
+#           모양은 .shape (괄호 없는 속성).
+#   힌트 3: print("reshape(3, 6):")
+#           print(seq.reshape(__, __))
+#           print("reshape(-1, 9).shape:", seq.reshape(__, __).shape)
+#   마지막 힌트: print(seq.reshape(3, 6)) / print("reshape(-1, 9).shape:", seq.reshape(-1, 9).shape)
 
 
 # ---------------------------------------------------------------------
@@ -86,6 +102,23 @@ seq = np.arange(18)
 print("=" * 50)
 print("[문제 3]")
 # 여기에 작성
+
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 숫자만 있는 CSV 를 배열로 바로 읽는 NumPy 함수가 있습니다. 첫 줄(열 이름)은 건너뛰고,
+#           0번 열(공구번호)은 빼고 읽어야 합니다. ④ 는 열 하나를 꺼낸 뒤 통계 메서드를 부르면 됩니다.
+#   힌트 2: ① np.loadtxt(경로, delimiter=",", skiprows=건너뛸 줄 수, usecols=(읽을 열 번호들), encoding="utf-8-sig")
+#           ② 속성 shape · ndim · size · dtype (괄호 없음)
+#           ③ 01단원처럼 csv.reader 로 첫 줄만 next() 로 꺼내고 [1:] 로 앞 하나 빼기
+#           ④ 열 꺼내기 배열[:, 열번호] / .mean() .std() .min() .max() / 중앙값만 np.median(배열)
+#              std 에 ddof=1 을 넣으면 n-1 로 나눔
+#   힌트 3: mct = np.loadtxt(MCT, delimiter=",", skiprows=1, usecols=(_, _, _, _, _), encoding="utf-8-sig")
+#           with open(MCT, encoding="utf-8-sig") as f:
+#               cols = next(csv.reader(f))[__]
+#           rpm = mct[:, __]
+#           print("회전수 평균   :", round(rpm.____(), 2))
+#   마지막 힌트: usecols=(1, 2, 3, 4, 5) / cols = ...[1:] / rpm = mct[:, 3]
+#                print("shape:", mct.shape, "/ ndim:", mct.ndim, "/ size:", mct.size, "/ dtype:", mct.dtype)
+#                print("회전수 표준편차(ddof=1):", round(rpm.std(ddof=1), 2))  (ddof=0 은 괄호 비우기)
 
 
 # ---------------------------------------------------------------------
@@ -114,6 +147,22 @@ print("=" * 50)
 print("[문제 4]")
 # 여기에 작성
 
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: '조건을 만족하나' 를 칸마다 True/False 로 만든 배열을 하나 만들어 두고,
+#           그걸로 세고(①), 위치를 찾고(②), 줄을 골라냅니다(③④). '나머지' 는 그 반대 조건.
+#   힌트 2: 비교식 배열 < 값 -> True/False 배열. True 개수는 .sum().
+#           위치는 np.where(조건)[0], 고르기는 배열[조건], 뒤집기는 ~조건,
+#           두 조건 동시에는 (조건1) & (조건2)  <- and 아님, 괄호 필수.
+#   힌트 3: cyc = mct[:, 0]
+#           cur = mct[:, 2]
+#           quick = cyc < 10000
+#           print("사이클타임 10000 미만:", quick.____(), "건")
+#           print("몇 번째 줄:", np.where(quick)[__])
+#           print(mct[____])
+#   힌트 4: ④ 전류 평균은 cur[quick].mean() 과 cur[~quick].mean() 을 round(..., 2)
+#           ⑤ (quick & (cur > 20)).sum()
+#   마지막 힌트: ⑥ print("검산:", quick.sum(), "+", (~quick).sum(), "=", quick.sum() + (~quick).sum(), "/ 전체", len(mct))
+
 
 # ---------------------------------------------------------------------
 # 문제 5. (어려움) axis 와 브로드캐스팅으로 표 전체 표준화
@@ -139,60 +188,7 @@ print("=" * 50)
 print("[문제 5]")
 # 여기에 작성
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: 배열은 숫자 하나와 계산하면 '모든 칸에 한꺼번에' 적용됩니다. 리스트와 다른 점입니다.
-#   힌트 2: 산술 연산자 * 와 + 를 배열에 그대로 씁니다 (묶음 계산 = 벡터 연산).
-#   힌트 3: print("a * 3   :", ____)
-#           print("a + 100 :", ____)
-#   마지막 힌트: print("a * 3   :", a * 3) 처럼 계산식을 그대로 넣으면 됩니다. + 100 도 같은 모양.
-#
-# [문제 2]
-#   힌트 1: 18개를 '행 x 열' 모양으로 다시 접는 일입니다. 행 x 열 이 18 이 되어야 합니다.
-#   힌트 2: 배열.reshape(행, 열) 은 모양만 바꾼 새 배열을 줍니다. 한쪽에 -1 을 쓰면 '알아서 계산'.
-#           모양은 .shape (괄호 없는 속성).
-#   힌트 3: print("reshape(3, 6):")
-#           print(seq.reshape(__, __))
-#           print("reshape(-1, 9).shape:", seq.reshape(__, __).shape)
-#   마지막 힌트: print(seq.reshape(3, 6)) / print("reshape(-1, 9).shape:", seq.reshape(-1, 9).shape)
-#
-# [문제 3]
-#   힌트 1: ① 숫자만 있는 CSV 를 배열로 바로 읽는 NumPy 함수가 있습니다. 첫 줄(열 이름)은 건너뛰고,
-#           0번 열(공구번호)은 빼고 읽어야 합니다. ④ 는 열 하나를 꺼낸 뒤 통계 메서드를 부르면 됩니다.
-#   힌트 2: ① np.loadtxt(경로, delimiter=",", skiprows=건너뛸 줄 수, usecols=(읽을 열 번호들), encoding="utf-8-sig")
-#           ② 속성 shape · ndim · size · dtype (괄호 없음)
-#           ③ 01단원처럼 csv.reader 로 첫 줄만 next() 로 꺼내고 [1:] 로 앞 하나 빼기
-#           ④ 열 꺼내기 배열[:, 열번호] / .mean() .std() .min() .max() / 중앙값만 np.median(배열)
-#              std 에 ddof=1 을 넣으면 n-1 로 나눔
-#   힌트 3: mct = np.loadtxt(MCT, delimiter=",", skiprows=1, usecols=(_, _, _, _, _), encoding="utf-8-sig")
-#           with open(MCT, encoding="utf-8-sig") as f:
-#               cols = next(csv.reader(f))[__]
-#           rpm = mct[:, __]
-#           print("회전수 평균   :", round(rpm.____(), 2))
-#   마지막 힌트: usecols=(1, 2, 3, 4, 5) / cols = ...[1:] / rpm = mct[:, 3]
-#                print("shape:", mct.shape, "/ ndim:", mct.ndim, "/ size:", mct.size, "/ dtype:", mct.dtype)
-#                print("회전수 표준편차(ddof=1):", round(rpm.std(ddof=1), 2))  (ddof=0 은 괄호 비우기)
-#
-# [문제 4]
-#   힌트 1: '조건을 만족하나' 를 칸마다 True/False 로 만든 배열을 하나 만들어 두고,
-#           그걸로 세고(①), 위치를 찾고(②), 줄을 골라냅니다(③④). '나머지' 는 그 반대 조건.
-#   힌트 2: 비교식 배열 < 값 -> True/False 배열. True 개수는 .sum().
-#           위치는 np.where(조건)[0], 고르기는 배열[조건], 뒤집기는 ~조건,
-#           두 조건 동시에는 (조건1) & (조건2)  <- and 아님, 괄호 필수.
-#   힌트 3: cyc = mct[:, 0]
-#           cur = mct[:, 2]
-#           quick = cyc < 10000
-#           print("사이클타임 10000 미만:", quick.____(), "건")
-#           print("몇 번째 줄:", np.where(quick)[__])
-#           print(mct[____])
-#   힌트 4: ④ 전류 평균은 cur[quick].mean() 과 cur[~quick].mean() 을 round(..., 2)
-#           ⑤ (quick & (cur > 20)).sum()
-#   마지막 힌트: ⑥ print("검산:", quick.sum(), "+", (~quick).sum(), "=", quick.sum() + (~quick).sum(), "/ 전체", len(mct))
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: 열마다 평균·표준편차를 하나씩 구한 뒤, 표 전체에서 한 번에 빼고 나눕니다.
 #           ① 은 '위->아래로 훑기' 와 '왼->오로 훑기' 의 차이를 보는 것입니다.
 #   힌트 2: .mean(axis=0) 은 열마다 하나(5개), axis=1 은 줄마다 하나(40개).
@@ -208,3 +204,4 @@ print("[문제 5]")
 #   마지막 힌트: ① print("열별 평균 개수:", len(means), "/ 행별 평균 개수:", len(mct.mean(axis=1)))
 #                ④ row_hits = big.sum(axis=1)
 #                   print("두 열 이상 걸린 줄:", np.where(row_hits >= __)[0])
+

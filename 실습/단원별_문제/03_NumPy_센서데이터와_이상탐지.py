@@ -53,6 +53,14 @@ a = np.array([1, 2, 3, 4])
 b = np.array([5, 6, 7, 8])
 # 여기에 작성
 
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 1차원 배열 두 개를 '세로 기둥' 으로 세워 옆으로 나란히 붙이는 NumPy 함수가 있습니다.
+#   힌트 2: np.column_stack(목록) - 배열들을 대괄호로 묶은 목록 하나를 넘깁니다. 모양은 .shape
+#   힌트 3: cs = np.column_stack(____)
+#           print("shape:", ____)
+#           print(cs)
+#   마지막 힌트: cs = np.column_stack([a, b]) 다음 print("shape:", cs.____)
+
 
 # ---------------------------------------------------------------------
 # 문제 2. (쉬움) 0~1 정규화
@@ -65,6 +73,13 @@ print("=" * 50)
 print("[문제 2]")
 x = np.array([20, 35, 50, 80])
 # 여기에 작성
+
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 각 값이 '최솟값에서 얼마나 위인가' 를 '전체 폭(최대-최소)' 으로 나누면 0~1 이 됩니다.
+#   힌트 2: 배열의 .min() 과 .max(). 배열끼리 빼고 나누면 for 문 없이 모든 칸에 적용됩니다.
+#   힌트 3: scaled = (x - ____) / (____ - ____)
+#           print("정규화:", scaled)
+#   마지막 힌트: scaled = (x - x.min()) / (x.max() - ____)
 
 
 # ---------------------------------------------------------------------
@@ -88,6 +103,23 @@ x = np.array([20, 35, 50, 80])
 print("=" * 50)
 print("[문제 3]")
 # 여기에 작성
+
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① loadtxt 는 빈 칸에서 멈춥니다. 빈 칸을 nan 으로 채워 읽는 다른 함수를 씁니다.
+#           ③ nan 은 '자기 자신과도 같지 않다' 는 성질이 있어서 == 로는 못 셉니다.
+#   힌트 2: ① np.genfromtxt(경로, delimiter=",", skip_header=건너뛸 줄 수, encoding="utf-8-sig")
+#              (loadtxt 의 skiprows 가 아니라 skip_header)
+#           ② 배열.T 는 행과 열을 뒤집기 -> 여섯 줄이 되어 변수 여섯 개에 한 번에 나눠 담을 수 있음
+#           ③ np.isnan(배열) 은 nan 인 칸만 True, np.nanmean(배열) 은 nan 을 빼고 평균
+#           ④ True 개수는 .sum(), 전체 개수는 .size
+#   힌트 3: cool = np.genfromtxt(COOL, delimiter=",", skip_header=__, encoding="utf-8-sig")
+#           cycle, oil, vib, eff, power, status = cool.__
+#           print("np.isnan(vib).sum() :", np.isnan(vib).____())
+#           print("np.nanmean(vib)     : %.4f" % ____)
+#   마지막 힌트: skip_header=1 / cool.T / print("vib.mean()          :", vib.mean())
+#                print("(vib == np.nan).sum():", (vib == np.nan).sum())
+#                ④ small, large = (vib < 0.55).sum(), (vib >= 0.55).sum()
+#                   print("0.55 미만 %d + 0.55 이상 %d = %d / 전체 %d" % (small, large, small + large, vib.size))
 
 
 # ---------------------------------------------------------------------
@@ -113,6 +145,29 @@ print("[문제 3]")
 print("=" * 50)
 print("[문제 4]")
 # 여기에 작성
+
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① ② 는 평균·표준편차로 '평균에서 표준편차 몇 배 떨어졌나'(Z) 를 구해 세기.
+#           ③ 은 하위 25%·상위 25% 지점으로 경계를 만들어 세기.
+#           ④ ⑤ 는 값 자체가 아니라 '바로 앞 값과의 차이' 를 보는 것. 차이 배열은 하나 짧아집니다.
+#   힌트 2: 읽기 np.loadtxt(..., skiprows=1, usecols=열번호, encoding="utf-8-sig")
+#           중앙값 np.median, 사분위수 np.percentile(배열, [25, 75]), 둘 중 하나 조건은 | (or 아님)
+#           차이 np.diff(배열), 가장 작은/큰 값의 '자리' 는 .argmin() / .argmax()
+#   힌트 3: tick = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=__, encoding="utf-8-sig")
+#           inj  = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=__, encoding="utf-8-sig")
+#           z = np.abs(inj - inj.mean()) / inj.std()
+#           print("3시그마 밖:", (z > 3).sum(), "개 / 2시그마 밖:", (z > 2).sum(), "개", tick[____].astype(int))
+#           q1, q3 = np.percentile(inj, [25, 75])
+#           iqr = q3 - q1
+#           low, high = q1 - 1.5 * iqr, ____
+#           out = (inj < low) | (____)
+#   힌트 4: gap = np.diff(inj)
+#           gap 의 i 번째는 tick[i] -> tick[i + 1] 사이의 변화입니다.
+#           print("가장 크게 내린 곳: %.1f (시점 %d -> %d)" % (gap.min(), tick[gap.argmin()], tick[____]))
+#   마지막 힌트: ⑤ 시작 시점은 tick 에서 마지막 하나를 뺀 tick[:-1] (gap 과 길이가 같음) 에서 고르기
+#                big = np.abs(gap) > 100
+#                print("100 넘게 변한 곳:", big.sum(), "개 / 시작 시점", tick[:-1][big].astype(int))
+#                ① 은 "평균 %.2f / 중앙값 %.1f / 표준편차 %.2f" % (inj.mean(), np.median(inj), inj.std())
 
 
 # ---------------------------------------------------------------------
@@ -142,66 +197,7 @@ print("=" * 50)
 print("[문제 5]")
 # 여기에 작성
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: 1차원 배열 두 개를 '세로 기둥' 으로 세워 옆으로 나란히 붙이는 NumPy 함수가 있습니다.
-#   힌트 2: np.column_stack(목록) - 배열들을 대괄호로 묶은 목록 하나를 넘깁니다. 모양은 .shape
-#   힌트 3: cs = np.column_stack(____)
-#           print("shape:", ____)
-#           print(cs)
-#   마지막 힌트: cs = np.column_stack([a, b]) 다음 print("shape:", cs.____)
-#
-# [문제 2]
-#   힌트 1: 각 값이 '최솟값에서 얼마나 위인가' 를 '전체 폭(최대-최소)' 으로 나누면 0~1 이 됩니다.
-#   힌트 2: 배열의 .min() 과 .max(). 배열끼리 빼고 나누면 for 문 없이 모든 칸에 적용됩니다.
-#   힌트 3: scaled = (x - ____) / (____ - ____)
-#           print("정규화:", scaled)
-#   마지막 힌트: scaled = (x - x.min()) / (x.max() - ____)
-#
-# [문제 3]
-#   힌트 1: ① loadtxt 는 빈 칸에서 멈춥니다. 빈 칸을 nan 으로 채워 읽는 다른 함수를 씁니다.
-#           ③ nan 은 '자기 자신과도 같지 않다' 는 성질이 있어서 == 로는 못 셉니다.
-#   힌트 2: ① np.genfromtxt(경로, delimiter=",", skip_header=건너뛸 줄 수, encoding="utf-8-sig")
-#              (loadtxt 의 skiprows 가 아니라 skip_header)
-#           ② 배열.T 는 행과 열을 뒤집기 -> 여섯 줄이 되어 변수 여섯 개에 한 번에 나눠 담을 수 있음
-#           ③ np.isnan(배열) 은 nan 인 칸만 True, np.nanmean(배열) 은 nan 을 빼고 평균
-#           ④ True 개수는 .sum(), 전체 개수는 .size
-#   힌트 3: cool = np.genfromtxt(COOL, delimiter=",", skip_header=__, encoding="utf-8-sig")
-#           cycle, oil, vib, eff, power, status = cool.__
-#           print("np.isnan(vib).sum() :", np.isnan(vib).____())
-#           print("np.nanmean(vib)     : %.4f" % ____)
-#   마지막 힌트: skip_header=1 / cool.T / print("vib.mean()          :", vib.mean())
-#                print("(vib == np.nan).sum():", (vib == np.nan).sum())
-#                ④ small, large = (vib < 0.55).sum(), (vib >= 0.55).sum()
-#                   print("0.55 미만 %d + 0.55 이상 %d = %d / 전체 %d" % (small, large, small + large, vib.size))
-#
-# [문제 4]
-#   힌트 1: ① ② 는 평균·표준편차로 '평균에서 표준편차 몇 배 떨어졌나'(Z) 를 구해 세기.
-#           ③ 은 하위 25%·상위 25% 지점으로 경계를 만들어 세기.
-#           ④ ⑤ 는 값 자체가 아니라 '바로 앞 값과의 차이' 를 보는 것. 차이 배열은 하나 짧아집니다.
-#   힌트 2: 읽기 np.loadtxt(..., skiprows=1, usecols=열번호, encoding="utf-8-sig")
-#           중앙값 np.median, 사분위수 np.percentile(배열, [25, 75]), 둘 중 하나 조건은 | (or 아님)
-#           차이 np.diff(배열), 가장 작은/큰 값의 '자리' 는 .argmin() / .argmax()
-#   힌트 3: tick = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=__, encoding="utf-8-sig")
-#           inj  = np.loadtxt(DIE, delimiter=",", skiprows=1, usecols=__, encoding="utf-8-sig")
-#           z = np.abs(inj - inj.mean()) / inj.std()
-#           print("3시그마 밖:", (z > 3).sum(), "개 / 2시그마 밖:", (z > 2).sum(), "개", tick[____].astype(int))
-#           q1, q3 = np.percentile(inj, [25, 75])
-#           iqr = q3 - q1
-#           low, high = q1 - 1.5 * iqr, ____
-#           out = (inj < low) | (____)
-#   힌트 4: gap = np.diff(inj)
-#           gap 의 i 번째는 tick[i] -> tick[i + 1] 사이의 변화입니다.
-#           print("가장 크게 내린 곳: %.1f (시점 %d -> %d)" % (gap.min(), tick[gap.argmin()], tick[____]))
-#   마지막 힌트: ⑤ 시작 시점은 tick 에서 마지막 하나를 뺀 tick[:-1] (gap 과 길이가 같음) 에서 고르기
-#                big = np.abs(gap) > 100
-#                print("100 넘게 변한 곳:", big.sum(), "개 / 시작 시점", tick[:-1][big].astype(int))
-#                ① 은 "평균 %.2f / 중앙값 %.1f / 표준편차 %.2f" % (inj.mean(), np.median(inj), inj.std())
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: ① nan 칸만 평균으로 바꾸기 -> 네 열을 옆으로 붙이기.
 #           ② 02단원 문제 5의 표 전체 표준화와 같은 모양. ③ 은 센서별(열)이 아니라 시점별(줄)로 세기.
 #           ⑤ '3개씩 묶어 평균' 을 한 칸씩 밀며 계산하는 것.
@@ -220,3 +216,4 @@ print("[문제 5]")
 #                ⑤ ma = np.convolve(eff, np.ones(3) / 3, mode="valid")
 #                   print("eff 이동평균 개수 %d (원본 %d) / 뒤 5개 %s" % (ma.size, eff.size, ma[-5:]))
 #                   print("eff 원본       뒤 5개 %s" % eff[-5:])
+

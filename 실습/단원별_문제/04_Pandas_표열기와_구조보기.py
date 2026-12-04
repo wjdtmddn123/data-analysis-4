@@ -41,6 +41,14 @@ def dp(name):
 
 # 여기에 작성
 
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 할 일은 두 가지. 파일을 표로 읽어 오기 -> 그 표의 '크기' 정보 꺼내기.
+#   힌트 2: 읽기는 pd.read_csv(경로, encoding=...). 경로는 위의 dp("파일이름") 이 찾아 줍니다.
+#           크기는 표의 속성 shape - 함수가 아니라서 괄호 () 를 붙이지 않습니다.
+#   마지막 힌트:
+#           small = pd.read_csv(dp("12_metro_small.csv"), encoding="utf-8-sig")
+#           print("shape:", small.________)
+
 
 # ---------------------------------------------------------------------
 # 문제 2 (쉬움). 세미콜론 파일 - 구분자 함정
@@ -52,6 +60,17 @@ def dp(name):
 # | sep=';' : (200, 7)
 
 # 여기에 작성
+
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 같은 파일을 두 번 읽습니다. 한 번은 그냥, 한 번은 '칸 나누는 글자'를 알려 주고.
+#           오류가 안 나도 열이 1개뿐이면 구분자가 틀린 것입니다.
+#   힌트 2: read_csv 의 sep 옵션이 '칸 나누는 글자'입니다. 기본값은 쉼표(,).
+#   마지막 힌트:
+#           SEMI = dp("12_metro_compressor_semicolon_22_261109_2.csv")
+#           wrong = pd.read_csv(SEMI, encoding="utf-8-sig")
+#           right = pd.read_csv(SEMI, encoding="utf-8-sig", sep=____)
+#           print("sep 없이:", wrong.shape)
+#           print("sep=';' :", right.shape)
 
 
 # ---------------------------------------------------------------------
@@ -75,6 +94,21 @@ def dp(name):
 
 # 여기에 작성
 
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ①② 는 표의 '생김새', ③④⑤ 는 '세기'입니다. 0/1 열은 크기를 재는 열이 아니라 세는 열.
+#           ⑤ 1 의 비율 = 1 의 개수 / 전체 개수. 0/1 을 다 더해 개수로 나누면? 그게 평균입니다.
+#   힌트 2: ① df.columns (리스트로 바꾸려면 list())  ② head(줄수)
+#           ③ nunique() = 종류 수  ④ value_counts() = 값별 개수
+#           ③④ 결과를 사전 모양으로 찍으려면 .to_dict()  ⑤ mean() 과 "%.3f" % 값
+#   힌트 3: 틀
+#           digi = pd.read_csv(dp("12_metro_digital.csv"), encoding="utf-8-sig")
+#           print("열 이름:", list(digi.______))
+#           print(digi.____(3))
+#           print("열별 종류 수:", digi._______().to_dict())
+#           print("타워 개수:", digi["타워"].____________().to_dict())
+#   마지막 힌트: ③ nunique  ④ value_counts  ⑤ 아래 빈칸에 평균 함수
+#           print("타워가 1 인 비율: %.3f" % digi["타워"].______())
+
 
 # ---------------------------------------------------------------------
 # 문제 4 (보통). 분모 확인과 describe 가 뺀 열
@@ -91,6 +125,21 @@ def dp(name):
 # | describe 가 뺀 열: ['측정시각', '가동상태']
 
 # 여기에 작성
+
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 평균의 분모는 '전체 줄 수'가 아니라 '빈 칸 아닌 값 개수'입니다. 둘을 나란히 찍어 봅니다.
+#           표준편차는 N-1 로 나누는 것(pandas 기본)과 N 으로 나누는 것 두 가지가 있습니다.
+#   힌트 2: ① len(표) · count()  ② mean() · median()
+#           ③ std() 기본은 N-1, std(ddof=0) 은 N 으로 나눔
+#           ④ df.describe() 도 표입니다. 그 표의 columns 에 없는 열을 원래 표의 columns 에서 고르기.
+#   힌트 3: 틀
+#           df = pd.read_csv(dp("12_metro_compressor.csv"), encoding="utf-8-sig")
+#           oil = df["오일온도"]
+#           print("행 수:", len(df), "/ 오일온도 count:", int(oil._____()))
+#           print("오일온도 평균 %.2f / 중앙값 %.2f" % (oil.____(), oil.______()))
+#   마지막 힌트:
+#           print("std 기본(N-1) %.4f / ddof=0(N) %.4f" % (oil.std(), oil.std(______)))
+#           print("describe 가 뺀 열:", [c for c in df.columns if c ______ df.describe().columns])
 
 
 # ---------------------------------------------------------------------
@@ -113,60 +162,7 @@ def dp(name):
 
 # 여기에 작성
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: 할 일은 두 가지. 파일을 표로 읽어 오기 -> 그 표의 '크기' 정보 꺼내기.
-#   힌트 2: 읽기는 pd.read_csv(경로, encoding=...). 경로는 위의 dp("파일이름") 이 찾아 줍니다.
-#           크기는 표의 속성 shape - 함수가 아니라서 괄호 () 를 붙이지 않습니다.
-#   마지막 힌트:
-#           small = pd.read_csv(dp("12_metro_small.csv"), encoding="utf-8-sig")
-#           print("shape:", small.________)
-#
-# [문제 2]
-#   힌트 1: 같은 파일을 두 번 읽습니다. 한 번은 그냥, 한 번은 '칸 나누는 글자'를 알려 주고.
-#           오류가 안 나도 열이 1개뿐이면 구분자가 틀린 것입니다.
-#   힌트 2: read_csv 의 sep 옵션이 '칸 나누는 글자'입니다. 기본값은 쉼표(,).
-#   마지막 힌트:
-#           SEMI = dp("12_metro_compressor_semicolon_22_261109_2.csv")
-#           wrong = pd.read_csv(SEMI, encoding="utf-8-sig")
-#           right = pd.read_csv(SEMI, encoding="utf-8-sig", sep=____)
-#           print("sep 없이:", wrong.shape)
-#           print("sep=';' :", right.shape)
-#
-# [문제 3]
-#   힌트 1: ①② 는 표의 '생김새', ③④⑤ 는 '세기'입니다. 0/1 열은 크기를 재는 열이 아니라 세는 열.
-#           ⑤ 1 의 비율 = 1 의 개수 / 전체 개수. 0/1 을 다 더해 개수로 나누면? 그게 평균입니다.
-#   힌트 2: ① df.columns (리스트로 바꾸려면 list())  ② head(줄수)
-#           ③ nunique() = 종류 수  ④ value_counts() = 값별 개수
-#           ③④ 결과를 사전 모양으로 찍으려면 .to_dict()  ⑤ mean() 과 "%.3f" % 값
-#   힌트 3: 틀
-#           digi = pd.read_csv(dp("12_metro_digital.csv"), encoding="utf-8-sig")
-#           print("열 이름:", list(digi.______))
-#           print(digi.____(3))
-#           print("열별 종류 수:", digi._______().to_dict())
-#           print("타워 개수:", digi["타워"].____________().to_dict())
-#   마지막 힌트: ③ nunique  ④ value_counts  ⑤ 아래 빈칸에 평균 함수
-#           print("타워가 1 인 비율: %.3f" % digi["타워"].______())
-#
-# [문제 4]
-#   힌트 1: 평균의 분모는 '전체 줄 수'가 아니라 '빈 칸 아닌 값 개수'입니다. 둘을 나란히 찍어 봅니다.
-#           표준편차는 N-1 로 나누는 것(pandas 기본)과 N 으로 나누는 것 두 가지가 있습니다.
-#   힌트 2: ① len(표) · count()  ② mean() · median()
-#           ③ std() 기본은 N-1, std(ddof=0) 은 N 으로 나눔
-#           ④ df.describe() 도 표입니다. 그 표의 columns 에 없는 열을 원래 표의 columns 에서 고르기.
-#   힌트 3: 틀
-#           df = pd.read_csv(dp("12_metro_compressor.csv"), encoding="utf-8-sig")
-#           oil = df["오일온도"]
-#           print("행 수:", len(df), "/ 오일온도 count:", int(oil._____()))
-#           print("오일온도 평균 %.2f / 중앙값 %.2f" % (oil.____(), oil.______()))
-#   마지막 힌트:
-#           print("std 기본(N-1) %.4f / ddof=0(N) %.4f" % (oil.std(), oil.std(______)))
-#           print("describe 가 뺀 열:", [c for c in df.columns if c ______ df.describe().columns])
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: 글자로 읽힌 날짜는 뺄셈이 안 됩니다. 읽을 때부터 날짜로 바꿔 달라고 해야 합니다.
 #           ④ 는 '조건에 맞는 줄만 고른 뒤' 평균. ⑤ 는 파일에 저장하지 않고 글자로만 받아 봅니다.
 #   힌트 2: ① read_csv 의 parse_dates=[열 이름]  ② 열.max() - 열.min()
@@ -183,3 +179,4 @@ def dp(name):
 #           print("가동 중 평균 %.4f" % amp[timed["가동상태"] == ______].mean())
 #           print("그냥 to_csv 첫 줄     :", small.to_csv().splitlines()[0])
 #           print("index=False 첫 줄     :", small.to_csv(__________).splitlines()[0])
+

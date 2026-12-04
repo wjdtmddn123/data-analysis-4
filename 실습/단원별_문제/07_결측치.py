@@ -56,6 +56,14 @@ df = pd.read_csv(dp("15_사출성형_공정.csv"), encoding="utf-8-sig")
 
 # 여기에 작성
 
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 먼저 '칸마다 비었나?' 를 True/False 표로 바꾸고, 그걸 열마다 더하면 됩니다.
+#           True 는 1, False 는 0 으로 더해집니다.
+#   힌트 2: df.isna() 는 빈 칸이면 True 인 표를 돌려줍니다. 거기에 .sum() 을 붙이면 열마다 더합니다.
+#   힌트 3: count = df.____().sum()
+#   마지막 힌트: count = df.isna().sum()
+#                print(count)
+
 
 # =====================================================================
 # 문제 2. 결측률(%) 구하기  (쉬움)
@@ -67,6 +75,12 @@ df = pd.read_csv(dp("15_사출성형_공정.csv"), encoding="utf-8-sig")
 #   감압시간 결측률(%): 43.6
 
 # 여기에 작성
+
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 결측률 = 빈 칸 개수 / 전체 줄 수 * 100 입니다.
+#   힌트 2: 빈 칸 개수는 count["감압시간"], 전체 줄 수는 len(df). 반올림은 round(값, 1).
+#   힌트 3: ratio = count["감압시간"] / ____ * 100
+#   마지막 힌트: print("감압시간 결측률(%):", round(count["감압시간"] / len(df) * 100, 1))
 
 
 # =====================================================================
@@ -89,6 +103,23 @@ df = pd.read_csv(dp("15_사출성형_공정.csv"), encoding="utf-8-sig")
 #   na_values=[0] 일 때 불량여부 빈 칸: 13
 
 # 여기에 작성
+
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 파일을 두 번 읽습니다. 한 번은 그냥, 한 번은 '이 열에서는 이 값이 빈 칸이다' 라는 규칙을 주고.
+#   힌트 2: pd.read_csv 의 na_values 옵션에 사전 {"열 이름": [값]} 을 주면 열마다 다른 규칙이 됩니다.
+#           두 열이 같은지는 Series.equals(), 표 전체 빈 칸 수는 isna().sum().sum().
+#   힌트 3: ① RULES = {"배럴온도": [999], "사출압력": [__], "스크루속도": [____]}
+#              clean = pd.read_csv(LOG, encoding="utf-8-sig", na_values=RULES)
+#           ② round(log["배럴온도"].mean(), 2) 처럼 두 표에서 각각 평균
+#           ③ clean["불량여부"].equals(log["불량여부"])
+#   힌트 4: ④ 목록 [0] 으로 주면 모든 열의 0 이 빈 칸이 됩니다. 불량여부의 정상(0) 라벨도요.
+#   마지막 힌트:
+#           LOG = dp("15_사출성형_로그.csv")
+#           log = pd.read_csv(LOG, encoding="utf-8-sig")
+#           clean = pd.read_csv(LOG, encoding="utf-8-sig", na_values=RULES)
+#           print("규칙 전 빈 칸:", int(log.isna().sum().sum()), "-> 규칙 후:", int(clean.isna().sum().sum()))
+#           wrong = pd.read_csv(LOG, encoding="utf-8-sig", na_values=[0])
+#           print("na_values=[0] 일 때 불량여부 빈 칸:", int(wrong["불량여부"].isna().sum()))
 
 
 # =====================================================================
@@ -115,6 +146,20 @@ df = pd.read_csv(dp("15_사출성형_공정.csv"), encoding="utf-8-sig")
 
 # 여기에 작성
 
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 은 '줄마다 빈 칸이 하나라도 있나' 를 True/False 로 만들고 개수를 셉니다.
+#           ②③ 은 같은 함수에 옵션만 바꿔 넣습니다.
+#   힌트 2: 줄 단위 판단은 df.isna().any(axis=1). 지우기는 dropna().
+#           옵션: axis=1(열 지우기), how="all"(전부 빈 줄만), thresh=숫자(유효값 최소 개수), subset=[열 목록]
+#           thresh 는 '빈 칸 개수' 가 아니라 '유효값 최소 개수' 입니다.
+#   힌트 3: print("빈 칸 있는 줄:", int(df.isna().____(axis=1).sum()))
+#           print("dropna(thresh=20)   :", df.dropna(______=20).shape)
+#   마지막 힌트:
+#           print("dropna(axis=1)      :", df.dropna(axis=1).shape)
+#           print("dropna(how='all')   :", df.dropna(how="all").shape)
+#           print("dropna(subset=[...]):", df.dropna(subset=["최대사출압", "전환압력"]).shape)
+#           print("df 는 그대로        :", df.shape)
+
 
 # =====================================================================
 # 문제 5. 채우기 - 중앙값 + 기록, 그리고 그룹 평균  (어려움)
@@ -139,56 +184,7 @@ df = pd.read_csv(dp("15_사출성형_공정.csv"), encoding="utf-8-sig")
 
 # 여기에 작성
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: 먼저 '칸마다 비었나?' 를 True/False 표로 바꾸고, 그걸 열마다 더하면 됩니다.
-#           True 는 1, False 는 0 으로 더해집니다.
-#   힌트 2: df.isna() 는 빈 칸이면 True 인 표를 돌려줍니다. 거기에 .sum() 을 붙이면 열마다 더합니다.
-#   힌트 3: count = df.____().sum()
-#   마지막 힌트: count = df.isna().sum()
-#                print(count)
-#
-# [문제 2]
-#   힌트 1: 결측률 = 빈 칸 개수 / 전체 줄 수 * 100 입니다.
-#   힌트 2: 빈 칸 개수는 count["감압시간"], 전체 줄 수는 len(df). 반올림은 round(값, 1).
-#   힌트 3: ratio = count["감압시간"] / ____ * 100
-#   마지막 힌트: print("감압시간 결측률(%):", round(count["감압시간"] / len(df) * 100, 1))
-#
-# [문제 3]
-#   힌트 1: 파일을 두 번 읽습니다. 한 번은 그냥, 한 번은 '이 열에서는 이 값이 빈 칸이다' 라는 규칙을 주고.
-#   힌트 2: pd.read_csv 의 na_values 옵션에 사전 {"열 이름": [값]} 을 주면 열마다 다른 규칙이 됩니다.
-#           두 열이 같은지는 Series.equals(), 표 전체 빈 칸 수는 isna().sum().sum().
-#   힌트 3: ① RULES = {"배럴온도": [999], "사출압력": [__], "스크루속도": [____]}
-#              clean = pd.read_csv(LOG, encoding="utf-8-sig", na_values=RULES)
-#           ② round(log["배럴온도"].mean(), 2) 처럼 두 표에서 각각 평균
-#           ③ clean["불량여부"].equals(log["불량여부"])
-#   힌트 4: ④ 목록 [0] 으로 주면 모든 열의 0 이 빈 칸이 됩니다. 불량여부의 정상(0) 라벨도요.
-#   마지막 힌트:
-#           LOG = dp("15_사출성형_로그.csv")
-#           log = pd.read_csv(LOG, encoding="utf-8-sig")
-#           clean = pd.read_csv(LOG, encoding="utf-8-sig", na_values=RULES)
-#           print("규칙 전 빈 칸:", int(log.isna().sum().sum()), "-> 규칙 후:", int(clean.isna().sum().sum()))
-#           wrong = pd.read_csv(LOG, encoding="utf-8-sig", na_values=[0])
-#           print("na_values=[0] 일 때 불량여부 빈 칸:", int(wrong["불량여부"].isna().sum()))
-#
-# [문제 4]
-#   힌트 1: ① 은 '줄마다 빈 칸이 하나라도 있나' 를 True/False 로 만들고 개수를 셉니다.
-#           ②③ 은 같은 함수에 옵션만 바꿔 넣습니다.
-#   힌트 2: 줄 단위 판단은 df.isna().any(axis=1). 지우기는 dropna().
-#           옵션: axis=1(열 지우기), how="all"(전부 빈 줄만), thresh=숫자(유효값 최소 개수), subset=[열 목록]
-#           thresh 는 '빈 칸 개수' 가 아니라 '유효값 최소 개수' 입니다.
-#   힌트 3: print("빈 칸 있는 줄:", int(df.isna().____(axis=1).sum()))
-#           print("dropna(thresh=20)   :", df.dropna(______=20).shape)
-#   마지막 힌트:
-#           print("dropna(axis=1)      :", df.dropna(axis=1).shape)
-#           print("dropna(how='all')   :", df.dropna(how="all").shape)
-#           print("dropna(subset=[...]):", df.dropna(subset=["최대사출압", "전환압력"]).shape)
-#           print("df 는 그대로        :", df.shape)
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: 채우고 나면 어디가 빈 칸이었는지 알 수 없으니, 위치부터 저장합니다.
 #           그룹 평균은 '줄마다 자기 그룹의 평균' 이 들어간 열을 만들어서 빈 칸에 넣습니다.
 #   힌트 2: 위치 = s.isna(), 중앙값 = s.median(), 채우기 = s.fillna(값), 표준편차 = s.std().
@@ -214,3 +210,4 @@ df = pd.read_csv(dp("15_사출성형_공정.csv"), encoding="utf-8-sig")
 #           hole = df["스크루속도"].isna()
 #           print("그 자리에 들어간 값:", speed[hole].round(2).tolist())
 #           print("전체 평균이었다면:", round(df["스크루속도"].mean(), 2))
+

@@ -51,6 +51,13 @@ print("=" * 50)
 print("[문제 1]")
 # 여기에 작성
 
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 가로값 목록과 세로값 목록을 짝지어 점을 잇는 그림이 '선 그래프'. 그리고 나면 창에 띄워야 보입니다.
+#   힌트 2: plt.plot(가로, 세로) 가 선을 그리고, plt.show() 가 창을 띄웁니다.
+#   힌트 3: plt.plot(____, ____)
+#           plt.show()
+#   마지막 힌트: plt.plot(days, ____)   다음 줄에 plt.show()
+
 
 # =====================================================================
 # 문제 2. (쉬움) 그래프에 제목과 축 이름 달기
@@ -63,6 +70,16 @@ print("[문제 1]")
 print("=" * 50)
 print("[문제 2]")
 # 여기에 작성
+
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 선을 그린 다음, 화면에 띄우기 '전에' 글자 세 개를 붙입니다. 띄운 뒤에 붙이면 안 보입니다.
+#   힌트 2: plt.title(글자) = 제목, plt.xlabel(글자) = 가로축 이름, plt.ylabel(글자) = 세로축 이름.
+#   힌트 3: plt.plot(days, week_temp)
+#           plt.title("____")
+#           plt.____("측정 회차")
+#           plt.____("온도(℃)")
+#           plt.show()
+#   마지막 힌트: 힌트 3 의 빈칸 = "회차별 온도 변화" / xlabel / ylabel
 
 
 # =====================================================================
@@ -84,6 +101,22 @@ print("=" * 50)
 print("[문제 3]")
 # 여기에 작성
 
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 조건에 맞는 줄만 고르기(불리언 인덱싱) ② 가장 작은 값이 '몇 번 줄'인지 찾아 그 줄을 꺼내기
+#           ③ 틀(도화지)은 선보다 먼저 ④ 선마다 이름표를 달아야 범례가 그 이름을 보여 줍니다.
+#   힌트 2: ① df[df["배치"] == "로트A"]   ② 열.idxmin() = 최솟값의 줄 번호, 표.loc[줄 번호] = 그 줄
+#           ③ plt.figure(figsize=(가로, 세로)), plot 의 color= / marker= / label= 옵션
+#           ④ plt.legend() / plt.grid(True, alpha=0.3)
+#   힌트 3: lot_a = df[df["배치"] == "로트A"]
+#           row = lot_a.loc[lot_a["온도"].____()]
+#           print("로트A 최저 온도:", row["온도"], "/ 시각:", row["____"])
+#           plt.figure(figsize=(10, 4))
+#           plt.plot(lot_a["측정시각"], lot_a["온도"], label="로트A", color="blue", marker="o")
+#   힌트 4: 로트B 도 같은 모양으로 한 번 더 (color="orange", marker="s").
+#           그다음 plt.title / plt.xlabel / plt.ylabel / plt.legend() / plt.grid(True, alpha=0.3) / plt.show()
+#   마지막 힌트: 힌트 3 의 빈칸 = idxmin / 측정시각.
+#           로트A 를 먼저 그려야 09:00 이 맨 왼쪽에 옵니다 (글자 축은 먼저 나온 순서로 칸이 생김).
+
 
 # =====================================================================
 # 문제 4. (보통) 배치별 평균 OP값 막대 + 강조색 + 값 적기   [17_열처리.csv]
@@ -102,6 +135,22 @@ print("[문제 3]")
 print("=" * 50)
 print("[문제 4]")
 # 여기에 작성
+
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 배치별로 묶어 평균 ② 평균 중 가장 큰 값의 '이름' ③ 막대마다 색을 정한 목록
+#           ④ 막대마다 그 위치에 글자 쓰기 (반복문)
+#   힌트 2: ① df.groupby("배치")["OP값"].mean(), .round(2).to_dict()  ② .idxmax()
+#           ③ plt.bar(이름들, 값들, color=색 목록)  - 색 목록 순서 = 막대 순서
+#           ④ for 이름, 값 in 시리즈.items():  plt.text(x, y, 글자, ha="center", va="bottom")
+#   힌트 3: op_mean = df.groupby("배치")["OP값"].mean()
+#           print(op_mean.round(2).to_dict())
+#           print("가장 높은 배치:", op_mean.____())
+#           colors = ["red" if name == ____ else "gray" for name in op_mean.index]
+#   힌트 4: plt.bar(op_mean.index, op_mean.values, color=colors)
+#           for name, value in op_mean.items():
+#               plt.text(name, value, ____, ha="center", va="bottom")
+#   마지막 힌트: 빈칸 = idxmax / op_mean.idxmax() / round(value, 1).
+#           그다음 plt.title("배치별 평균 OP값"), plt.ylabel("OP값(%)"), plt.show()
 
 
 # =====================================================================
@@ -131,60 +180,7 @@ print("=" * 50)
 print("[문제 5]")
 # 여기에 작성
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: 가로값 목록과 세로값 목록을 짝지어 점을 잇는 그림이 '선 그래프'. 그리고 나면 창에 띄워야 보입니다.
-#   힌트 2: plt.plot(가로, 세로) 가 선을 그리고, plt.show() 가 창을 띄웁니다.
-#   힌트 3: plt.plot(____, ____)
-#           plt.show()
-#   마지막 힌트: plt.plot(days, ____)   다음 줄에 plt.show()
-#
-# [문제 2]
-#   힌트 1: 선을 그린 다음, 화면에 띄우기 '전에' 글자 세 개를 붙입니다. 띄운 뒤에 붙이면 안 보입니다.
-#   힌트 2: plt.title(글자) = 제목, plt.xlabel(글자) = 가로축 이름, plt.ylabel(글자) = 세로축 이름.
-#   힌트 3: plt.plot(days, week_temp)
-#           plt.title("____")
-#           plt.____("측정 회차")
-#           plt.____("온도(℃)")
-#           plt.show()
-#   마지막 힌트: 힌트 3 의 빈칸 = "회차별 온도 변화" / xlabel / ylabel
-#
-# [문제 3]
-#   힌트 1: ① 조건에 맞는 줄만 고르기(불리언 인덱싱) ② 가장 작은 값이 '몇 번 줄'인지 찾아 그 줄을 꺼내기
-#           ③ 틀(도화지)은 선보다 먼저 ④ 선마다 이름표를 달아야 범례가 그 이름을 보여 줍니다.
-#   힌트 2: ① df[df["배치"] == "로트A"]   ② 열.idxmin() = 최솟값의 줄 번호, 표.loc[줄 번호] = 그 줄
-#           ③ plt.figure(figsize=(가로, 세로)), plot 의 color= / marker= / label= 옵션
-#           ④ plt.legend() / plt.grid(True, alpha=0.3)
-#   힌트 3: lot_a = df[df["배치"] == "로트A"]
-#           row = lot_a.loc[lot_a["온도"].____()]
-#           print("로트A 최저 온도:", row["온도"], "/ 시각:", row["____"])
-#           plt.figure(figsize=(10, 4))
-#           plt.plot(lot_a["측정시각"], lot_a["온도"], label="로트A", color="blue", marker="o")
-#   힌트 4: 로트B 도 같은 모양으로 한 번 더 (color="orange", marker="s").
-#           그다음 plt.title / plt.xlabel / plt.ylabel / plt.legend() / plt.grid(True, alpha=0.3) / plt.show()
-#   마지막 힌트: 힌트 3 의 빈칸 = idxmin / 측정시각.
-#           로트A 를 먼저 그려야 09:00 이 맨 왼쪽에 옵니다 (글자 축은 먼저 나온 순서로 칸이 생김).
-#
-# [문제 4]
-#   힌트 1: ① 배치별로 묶어 평균 ② 평균 중 가장 큰 값의 '이름' ③ 막대마다 색을 정한 목록
-#           ④ 막대마다 그 위치에 글자 쓰기 (반복문)
-#   힌트 2: ① df.groupby("배치")["OP값"].mean(), .round(2).to_dict()  ② .idxmax()
-#           ③ plt.bar(이름들, 값들, color=색 목록)  - 색 목록 순서 = 막대 순서
-#           ④ for 이름, 값 in 시리즈.items():  plt.text(x, y, 글자, ha="center", va="bottom")
-#   힌트 3: op_mean = df.groupby("배치")["OP값"].mean()
-#           print(op_mean.round(2).to_dict())
-#           print("가장 높은 배치:", op_mean.____())
-#           colors = ["red" if name == ____ else "gray" for name in op_mean.index]
-#   힌트 4: plt.bar(op_mean.index, op_mean.values, color=colors)
-#           for name, value in op_mean.items():
-#               plt.text(name, value, ____, ha="center", va="bottom")
-#   마지막 힌트: 빈칸 = idxmax / op_mean.idxmax() / round(value, 1).
-#           그다음 plt.title("배치별 평균 OP값"), plt.ylabel("OP값(%)"), plt.show()
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: ① 빈 칸 세기 -> 숫자 열 평균으로 채우기 -> 다시 세기 ② 두 열의 상관, 범주별 개수
 #           ③ 한 그림을 칸으로 나눠 칸마다 그리기 ④ 저장은 창을 띄우기 전에 (창을 닫으면 그림이 치워짐)
 #   힌트 2: ① .isna().sum(), 표.fillna(표.mean(numeric_only=True)), 전체 합은 .sum().sum()
@@ -206,3 +202,4 @@ print("[문제 5]")
 #           끝은 이 순서:  plt.suptitle("...") -> plt.tight_layout()
 #           -> path = os.path.join(OUT, "09_실습_리포트.png") -> plt.savefig(path) -> plt.show()
 #           -> print("파일이 생겼나:", os.path.exists(path))
+

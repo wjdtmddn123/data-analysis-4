@@ -56,6 +56,11 @@ print("=" * 50)
 print("[문제 1]")
 # 여기에 작성
 
+# ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 숫자 하나짜리 열의 '분포'(어느 값 근처에 몇 줄이 몰렸나)를 보는 그림이 히스토그램입니다.
+#   힌트 2: plt.hist(값들, bins=칸 수) 가 그리고, plt.show() 가 창을 띄웁니다.
+#   마지막 힌트: plt.hist(temp, bins=____)   다음 줄에 plt.show()
+
 
 # ---------------------------------------------------------------------
 # 문제 2. (쉬움) 히스토그램 막대 높이를 숫자로 꺼내기
@@ -67,6 +72,13 @@ print("[문제 1]")
 print("=" * 50)
 print("[문제 2]")
 # 여기에 작성
+
+# ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: 그림 없이 '칸 나누기 + 세기' 만 해 주는 도구가 numpy 에 있습니다. 결과는 개수와 칸 경계 두 개.
+#   힌트 2: np.histogram(값들, bins=칸 수) -> (개수 배열, 경계 배열) 두 개를 돌려줌.
+#           numpy 배열을 리스트로 바꾸는 것은 .tolist()
+#   마지막 힌트: counts, edges = np.histogram(temp, bins=10)
+#           print("구간별 개수:", counts.____())
 
 
 # ---------------------------------------------------------------------
@@ -87,6 +99,23 @@ print("[문제 2]")
 print("=" * 50)
 print("[문제 3]")
 # 여기에 작성
+
+# ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ①② 칸 여러 개를 '목록'으로 받아서 칸마다 같은 일을 반복합니다. 칸 안에서는 plt. 대신 칸 이름으로 부릅니다.
+#           ③ 세로 기준선 ⑤ 조건 두 개를 '또는' 으로 묶어 줄 고르기
+#   힌트 2: fig, axes = plt.subplots(행, 열, figsize=, sharex=True) / ax.hist / ax.set_title (칸 안에선 set_ 이 붙음)
+#           axes[1].axvline(x=값, color="red", linestyle="--") / fig.suptitle / fig.tight_layout
+#           '또는' 은 |, 조건마다 괄호 필수. 판정별 개수는 value_counts().to_dict()
+#   힌트 3: fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharex=True)
+#           for ax, b in zip(axes, (8, 24)):
+#               ax.hist(temp, bins=____)
+#               ax.set_title("bins=" + str(b))
+#   힌트 4: axes[1].axvline(x=855.3, color="red", linestyle="--")   (866.0 도 한 줄 더)
+#           fig.suptitle("...") / fig.tight_layout() / plt.show()
+#           outside = df[(temp < 855.3) ____ (temp > 866)]
+#   마지막 힌트: 빈칸 = b / |
+#           print("양 끝(855.3 미만 또는 866 초과) 줄 수:", len(outside))
+#           print("그 줄들의 판정:", outside["판정"].value_counts().to_dict())
 
 
 # ---------------------------------------------------------------------
@@ -109,6 +138,21 @@ print("[문제 3]")
 print("=" * 50)
 print("[문제 4]")
 # 여기에 작성
+
+# ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
+#   힌트 1: ① 값을 작은 순으로 줄 세웠을 때 25%·50%·75% 자리 값 ② 공식대로 빼기·곱하기
+#           ③ 두 한계 사이에 든 값만 골라 최소·최대 ④ 전체 개수 - 안쪽 개수 ⑤ 박스플롯 + 눈금 이름
+#   힌트 2: ① 열.quantile(0.25)  ③ '그리고' 는 &, 조건마다 괄호  ⑤ plt.boxplot([값 배열]), plt.xticks([1], ["이름"])
+#           (boxplot 의 labels= 옵션은 쓰지 말 것 - 이 버전에서 에러)
+#   힌트 3: ctrl = df["제어출력"]
+#           q1 = ctrl.quantile(0.25);  q2 = ctrl.quantile(____);  q3 = ctrl.quantile(0.75)
+#           iqr = q3 - q1;  lo = q1 - 1.5 * iqr;  hi = ____
+#   힌트 4: inside = ctrl[(ctrl >= lo) & (ctrl <= hi)]
+#           print("아래 수염 끝:", inside.min(), "/ 위 수염 끝:", inside.max())
+#           print("점으로 찍힐 개수:", ____)
+#   마지막 힌트: 빈칸 = 0.50 / q3 + 1.5 * iqr / len(ctrl) - len(inside)
+#           그림: plt.boxplot([ctrl.values], patch_artist=True) / plt.xticks([1], ["제어출력"]) / plt.show()
+#           출력은 round(값, 2) 로 소수 둘째 자리.
 
 
 # ---------------------------------------------------------------------
@@ -139,55 +183,7 @@ print("=" * 50)
 print("[문제 5]")
 # 여기에 작성
 
-
-# =====================================================================
-# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
-# =====================================================================
-# [문제 1]
-#   힌트 1: 숫자 하나짜리 열의 '분포'(어느 값 근처에 몇 줄이 몰렸나)를 보는 그림이 히스토그램입니다.
-#   힌트 2: plt.hist(값들, bins=칸 수) 가 그리고, plt.show() 가 창을 띄웁니다.
-#   마지막 힌트: plt.hist(temp, bins=____)   다음 줄에 plt.show()
-#
-# [문제 2]
-#   힌트 1: 그림 없이 '칸 나누기 + 세기' 만 해 주는 도구가 numpy 에 있습니다. 결과는 개수와 칸 경계 두 개.
-#   힌트 2: np.histogram(값들, bins=칸 수) -> (개수 배열, 경계 배열) 두 개를 돌려줌.
-#           numpy 배열을 리스트로 바꾸는 것은 .tolist()
-#   마지막 힌트: counts, edges = np.histogram(temp, bins=10)
-#           print("구간별 개수:", counts.____())
-#
-# [문제 3]
-#   힌트 1: ①② 칸 여러 개를 '목록'으로 받아서 칸마다 같은 일을 반복합니다. 칸 안에서는 plt. 대신 칸 이름으로 부릅니다.
-#           ③ 세로 기준선 ⑤ 조건 두 개를 '또는' 으로 묶어 줄 고르기
-#   힌트 2: fig, axes = plt.subplots(행, 열, figsize=, sharex=True) / ax.hist / ax.set_title (칸 안에선 set_ 이 붙음)
-#           axes[1].axvline(x=값, color="red", linestyle="--") / fig.suptitle / fig.tight_layout
-#           '또는' 은 |, 조건마다 괄호 필수. 판정별 개수는 value_counts().to_dict()
-#   힌트 3: fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharex=True)
-#           for ax, b in zip(axes, (8, 24)):
-#               ax.hist(temp, bins=____)
-#               ax.set_title("bins=" + str(b))
-#   힌트 4: axes[1].axvline(x=855.3, color="red", linestyle="--")   (866.0 도 한 줄 더)
-#           fig.suptitle("...") / fig.tight_layout() / plt.show()
-#           outside = df[(temp < 855.3) ____ (temp > 866)]
-#   마지막 힌트: 빈칸 = b / |
-#           print("양 끝(855.3 미만 또는 866 초과) 줄 수:", len(outside))
-#           print("그 줄들의 판정:", outside["판정"].value_counts().to_dict())
-#
-# [문제 4]
-#   힌트 1: ① 값을 작은 순으로 줄 세웠을 때 25%·50%·75% 자리 값 ② 공식대로 빼기·곱하기
-#           ③ 두 한계 사이에 든 값만 골라 최소·최대 ④ 전체 개수 - 안쪽 개수 ⑤ 박스플롯 + 눈금 이름
-#   힌트 2: ① 열.quantile(0.25)  ③ '그리고' 는 &, 조건마다 괄호  ⑤ plt.boxplot([값 배열]), plt.xticks([1], ["이름"])
-#           (boxplot 의 labels= 옵션은 쓰지 말 것 - 이 버전에서 에러)
-#   힌트 3: ctrl = df["제어출력"]
-#           q1 = ctrl.quantile(0.25);  q2 = ctrl.quantile(____);  q3 = ctrl.quantile(0.75)
-#           iqr = q3 - q1;  lo = q1 - 1.5 * iqr;  hi = ____
-#   힌트 4: inside = ctrl[(ctrl >= lo) & (ctrl <= hi)]
-#           print("아래 수염 끝:", inside.min(), "/ 위 수염 끝:", inside.max())
-#           print("점으로 찍힐 개수:", ____)
-#   마지막 힌트: 빈칸 = 0.50 / q3 + 1.5 * iqr / len(ctrl) - len(inside)
-#           그림: plt.boxplot([ctrl.values], patch_artist=True) / plt.xticks([1], ["제어출력"]) / plt.show()
-#           출력은 round(값, 2) 로 소수 둘째 자리.
-#
-# [문제 5]
+# ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: ① 숫자 열끼리만 상관 구하기, 빠진 열은 '원래 열 중 cm 에 없는 것' ② 행렬에서 칸 하나 꺼내기
 #           ③ 라인별·판정별 개수 표 -> 이상 / 합계 x 100 ④ 칸 네 개를 axes[행][열] 로 하나씩 ⑤ 저장은 show 앞
 #   힌트 2: ① df.corr(numeric_only=True), 리스트 컴프리헨션  ② cm.loc["행", "열"]
@@ -214,3 +210,4 @@ print("[문제 5]")
 #           fname = os.path.join(OUT, "10_시각화_리포트_실습.png")
 #           fig.suptitle("...") -> fig.tight_layout() -> fig.savefig(fname, dpi=120)
 #           -> print("저장됐나:", os.path.exists(fname)) -> plt.show()
+
