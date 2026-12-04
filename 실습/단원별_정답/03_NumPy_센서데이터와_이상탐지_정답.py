@@ -30,65 +30,50 @@ COOL = dp("11_hydraulic_cooler.csv")  # 50행 6열 · cycle,oil_temperature,vibr
 
 
 # ---------------------------------------------------------------------
-# 문제 1. 합치기 세 형제 + 길이가 안 맞을 때
+# 문제 1. (쉬움) 두 배열을 칸으로 합치기
 # ---------------------------------------------------------------------
 print("=" * 50)
 print("[문제 1]")
 a = np.array([1, 2, 3, 4])
 b = np.array([5, 6, 7, 8])
-cs = np.column_stack([a, b])  # 세로로 세워 칸으로
-vs = np.vstack([a, b])  # 위아래로 쌓아 줄로
-hs = np.hstack([a, b])  # 한 줄로 이어 붙이기
-print("column_stack:", cs.shape, "/ vstack:", vs.shape, "/ hstack:", hs.shape)
+cs = np.column_stack([a, b])  # 각 배열을 세로로 세워 한 칸(열)씩
+print("shape:", cs.shape)
 print(cs)
-print("vstack.T 와 column_stack 이 같나:", np.array_equal(vs.T, cs))
-c = np.array([9, 9, 9])  # 길이 3 (a 는 4)
-try:
-    np.column_stack([a, c])
-except ValueError as e:
-    print("column_stack 길이 불일치:", type(e).__name__)
-print("hstack 길이 불일치:", np.hstack([a, c]).shape, "<- 오류 없이 붙어 버림")
-# 해설: column_stack·vstack 은 길이가 다르면 멈추지만 hstack 은 조용히 이어 붙입니다.
-#   합친 뒤에는 shape 를 꼭 확인하세요.
+# 해설: 대괄호로 묶은 목록 하나를 넘깁니다. 길이 4짜리 두 개 -> 4줄 2칸.
 
 
 # ---------------------------------------------------------------------
-# 문제 2. 빈 칸 있는 파일 읽기 + nan 함정
+# 문제 2. (쉬움) 0~1 정규화
 # ---------------------------------------------------------------------
 print("=" * 50)
 print("[문제 2]")
+x = np.array([20, 35, 50, 80])
+scaled = (x - x.min()) / (x.max() - x.min())  # 최솟값 -> 0, 최댓값 -> 1
+print("정규화:", scaled)
+# 해설: 분자는 '최솟값에서 얼마나 위인가', 분모는 '전체 폭'. 배열이라 for 문이 필요 없습니다.
+
+
+# ---------------------------------------------------------------------
+# 문제 3. (보통) 빈 칸 있는 파일 읽기 + nan 함정
+# ---------------------------------------------------------------------
+print("=" * 50)
+print("[문제 3]")
 cool = np.genfromtxt(COOL, delimiter=",", skip_header=1, encoding="utf-8-sig")  # skiprows 아님!
-cycle, oil, vib, eff, power, status = cool.T  # .T 로 뒤집으면 열 6개를 한 번에 나눠 담을 수 있음
 print("shape:", cool.shape)
-print("열별 nan 개수:", np.isnan(cool).sum(axis=0))
+cycle, oil, vib, eff, power, status = cool.T  # .T 로 뒤집으면 열 6개를 한 번에 나눠 담을 수 있음
 print("vib.mean()          :", vib.mean())
 print("(vib == np.nan).sum():", (vib == np.nan).sum())
 print("np.isnan(vib).sum() :", np.isnan(vib).sum())
 print("np.nanmean(vib)     : %.4f" % np.nanmean(vib))
 small, large = (vib < 0.55).sum(), (vib >= 0.55).sum()
 print("0.55 미만 %d + 0.55 이상 %d = %d / 전체 %d" % (small, large, small + large, vib.size))
-# 해설: nan 이 하나라도 섞이면 mean 이 nan. nan == nan 은 False 라 == 로는 0개.
+# 해설: loadtxt 는 빈 칸에서 멈추지만 genfromtxt 는 빈 칸을 nan 으로 채워 읽습니다.
+#   nan 이 하나라도 섞이면 mean 이 nan. nan == nan 은 False 라 == 로는 0개.
 #   조건으로 세면 nan 6개가 양쪽 다 빠져서 44 가 됩니다(50 이 아님).
 
 
 # ---------------------------------------------------------------------
-# 문제 3. 자 맞추기 - 정규화 · clip · 표준화 · 3시그마
-# ---------------------------------------------------------------------
-print("=" * 50)
-print("[문제 3]")
-scaled = (power - power.min()) / (power.max() - power.min())  # 정규화
-print("power 정규화 앞 3개: %.4f %.4f %.4f" % tuple(scaled[:3]))
-new = (65.0 - power.min()) / (power.max() - power.min())
-print("새 값 65.0 정규화: %.4f / clip 하면 %.4f" % (new, np.clip(new, 0, 1)))
-zeff = (eff - eff.mean()) / eff.std()  # 표준화 = Z-score
-print("eff |Z|>3 시점:", cycle[np.abs(zeff) > 3].astype(int))
-print("eff Z 최솟값 %.3f / 그 시점 %d" % (zeff.min(), cycle[zeff.argmin()]))
-# 해설: 정규화는 0~1 로, 범위 밖 새 값은 1 을 넘으니 clip 으로 묶음(얼마나 넘었는지는 사라짐).
-#   argmin 은 '값' 이 아니라 '자리' 를 줘서 cycle[자리] 로 시점을 꺼냅니다.
-
-
-# ---------------------------------------------------------------------
-# 문제 4. 주조압력 - Z-score · 사분위수가 못 잡는 것을 차분이 잡는다
+# 문제 4. (어려움) 주조압력 - Z-score · 사분위수가 못 잡는 것을 차분이 잡는다
 # ---------------------------------------------------------------------
 print("=" * 50)
 print("[문제 4]")
@@ -115,7 +100,7 @@ print("100 넘게 변한 곳:", (np.abs(gap) > 100).sum(), "개 / 시작 시점"
 
 
 # ---------------------------------------------------------------------
-# 문제 5. 유압쿨러 4센서 종합 판정 + status 채점 + 이동평균
+# 문제 5. (어려움) 유압쿨러 4센서 종합 판정 + status 채점 + 이동평균
 # ---------------------------------------------------------------------
 print("=" * 50)
 print("[문제 5]")

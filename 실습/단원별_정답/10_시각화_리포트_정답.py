@@ -32,38 +32,35 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "outp
 os.makedirs(OUT, exist_ok=True)
 
 lines = ["주간", "야간", "특근"]  # 범주 순서 고정
+df = pd.read_csv(dp("18_열처리.csv"), encoding="utf-8-sig")
+temp = df["소입로온도"]
 
 
 # ---------------------------------------------------------------------
-# 문제 1. 표 읽고 범주 세기 + 히스토그램
+# 문제 1. 히스토그램 하나 그리기
 # ---------------------------------------------------------------------
 print("=" * 50)
 print("[문제 1]")
-df = pd.read_csv(dp("18_열처리.csv"), encoding="utf-8-sig")
-print("크기:", df.shape)
-print("라인별:", df["라인"].value_counts().reindex(lines).to_dict())
-print("판정별:", df["판정"].value_counts().to_dict())
-counts, edges = np.histogram(df["소입로온도"], bins=10)
-print("구간별 개수:", counts.tolist())
-
-plt.figure(figsize=(8, 4))
-plt.hist(df["소입로온도"], bins=10, edgecolor="white")
-plt.title("소입로온도 분포 (bins=10)")
-plt.xlabel("소입로온도(℃)")
-plt.ylabel("줄 수(개)")
-plt.tight_layout()
+plt.hist(temp, bins=10)  # 값의 범위를 10칸으로 나눠 칸마다 몇 줄인지 막대로
 plt.show()
 plt.close()
-# 해설: value_counts() 는 많은 순서로 나오므로 reindex(lines) 로 순서를 고정한다.
-#       np.histogram 은 그림 없이 개수만, plt.hist 는 같은 개수로 그림까지.
 
 
 # ---------------------------------------------------------------------
-# 문제 2. bins 함정 - 8칸 vs 24칸 나란히, 양 끝 줄 세기
+# 문제 2. 히스토그램 막대 높이를 숫자로 꺼내기
 # ---------------------------------------------------------------------
 print("=" * 50)
 print("[문제 2]")
-temp = df["소입로온도"]
+counts, edges = np.histogram(temp, bins=10)  # 그림 없이 개수(counts)와 칸 경계(edges)만
+print("구간별 개수:", counts.tolist())
+# 해설: plt.hist 와 같은 칸 나누기라 문제 1 막대 높이와 똑같은 숫자가 나온다.
+
+
+# ---------------------------------------------------------------------
+# 문제 3. bins 함정 - 8칸 vs 24칸 나란히, 양 끝 줄 세기
+# ---------------------------------------------------------------------
+print("=" * 50)
+print("[문제 3]")
 fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharex=True)
 for ax, b in zip(axes, (8, 24)):
     ax.hist(temp, bins=b, edgecolor="white")
@@ -86,10 +83,10 @@ print("그 줄들의 판정:", outside["판정"].value_counts().to_dict())
 
 
 # ---------------------------------------------------------------------
-# 문제 3. 박스플롯의 다섯 숫자를 손으로
+# 문제 4. 박스플롯의 다섯 숫자를 손으로
 # ---------------------------------------------------------------------
 print("=" * 50)
-print("[문제 3]")
+print("[문제 4]")
 ctrl = df["제어출력"]
 q1 = ctrl.quantile(0.25)
 q2 = ctrl.quantile(0.50)
@@ -116,34 +113,7 @@ plt.close()
 
 
 # ---------------------------------------------------------------------
-# 문제 4. 평균 막대의 거짓말 - 오차범위 막대 vs 박스플롯
-# ---------------------------------------------------------------------
-print("=" * 50)
-print("[문제 4]")
-wash_mean = df.groupby("라인")["세정기"].mean().reindex(lines)
-wash_std = df.groupby("라인")["세정기"].std().reindex(lines)
-print("평균:", wash_mean.round(3).to_dict())
-print("표준편차:", wash_std.round(3).to_dict())
-print("표준편차 최대/최소:", round(wash_std.max() / wash_std.min(), 2), "배")
-
-fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
-axes[0].bar(lines, wash_mean.values, yerr=wash_std.values, capsize=8)
-axes[0].set_title("라인별 세정기 평균 (수염 = 표준편차)")
-axes[0].set_ylim(0, 75)
-axes[0].set_ylabel("세정기 평균")
-axes[1].boxplot([df[df["라인"] == n]["세정기"].values for n in lines], patch_artist=True)
-axes[1].set_xticks([1, 2, 3], lines)
-axes[1].set_title("라인별 세정기 박스플롯")
-axes[1].set_ylabel("세정기")
-fig.tight_layout()
-plt.show()
-plt.close(fig)
-# 해설: 평균은 1.35 차이로 비슷하지만 흩어짐(표준편차)은 3배 차이.
-#       평균 막대만 보면 놓치고, 박스플롯에서는 야간 네모가 가장 납작하게 보인다.
-
-
-# ---------------------------------------------------------------------
-# 문제 5. 리포트 한 장 - subplots(2, 2) + 히트맵 + 저장
+# 문제 5. 리포트 한 장 - 2행 2열 + 히트맵 + 저장
 # ---------------------------------------------------------------------
 print("=" * 50)
 print("[문제 5]")

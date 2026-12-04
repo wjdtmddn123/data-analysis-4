@@ -31,28 +31,36 @@ os.makedirs(OUT, exist_ok=True)
 df = pd.read_csv(dp("17_열처리.csv"), encoding="utf-8-sig")
 proc = pd.read_csv(dp("17_열처리_공정.csv"), encoding="utf-8-sig")
 
+days = [1, 2, 3, 4, 5, 6, 7]
+week_temp = [852, 854, 857, 859, 861, 864, 868]
+
 
 # =====================================================================
-# 문제 1. 리스트로 선 그래프 그리고 꾸미기
+# 문제 1. 온도 선 하나 그리기
 # =====================================================================
 print("=" * 50)
 print("[문제 1]")
-days = [1, 2, 3, 4, 5, 6, 7]
-week_temp = [852, 854, 857, 859, 861, 864, 868]
-print("마지막 - 처음 =", week_temp[-1] - week_temp[0])
-
-plt.plot(days, week_temp, color="red", linestyle="--", marker="o")  # 옵션 순서는 상관없음
-plt.title("회차별 온도 변화")
-plt.xlabel("측정 회차")
-plt.ylabel("온도(℃)")
-plt.show()  # show 는 꾸미기를 다 한 뒤 맨 마지막
+plt.plot(days, week_temp)  # (가로, 세로) 순서. 같은 자리끼리 짝지어 점을 잇는다
+plt.show()  # 창을 띄워야 보인다
 
 
 # =====================================================================
-# 문제 2. 두 배치 겹쳐 그리기 + 범례 + 최저 온도 확인
+# 문제 2. 그래프에 제목과 축 이름 달기
 # =====================================================================
 print("=" * 50)
 print("[문제 2]")
+plt.plot(days, week_temp)
+plt.title("회차별 온도 변화")
+plt.xlabel("측정 회차")
+plt.ylabel("온도(℃)")
+plt.show()  # 꾸미기는 전부 show 앞에서. show 뒤에 쓰면 다음 그림에 붙는다
+
+
+# =====================================================================
+# 문제 3. 두 로트 겹쳐 그리기 + 범례 + 최저 온도 확인
+# =====================================================================
+print("=" * 50)
+print("[문제 3]")
 lot_a = df[df["배치"] == "로트A"]
 lot_b = df[df["배치"] == "로트B"]
 
@@ -74,10 +82,10 @@ plt.show()
 
 
 # =====================================================================
-# 문제 3. 배치별 평균 OP값 막대 + 강조색 + 값 적기
+# 문제 4. 배치별 평균 OP값 막대 + 강조색 + 값 적기
 # =====================================================================
 print("=" * 50)
-print("[문제 3]")
+print("[문제 4]")
 op_mean = df.groupby("배치")["OP값"].mean()
 print(op_mean.round(2).to_dict())
 print("가장 높은 배치:", op_mean.idxmax())
@@ -89,30 +97,6 @@ for name, value in op_mean.items():
     plt.text(name, value, round(value, 1), ha="center", va="bottom")
 plt.title("배치별 평균 OP값")
 plt.ylabel("OP값(%)")  # OP값은 0 이 뜻이 있는 값이라 축을 자르지 않음
-plt.show()
-
-
-# =====================================================================
-# 문제 4. 공정 로그 히스토그램 + 평균 ± 2*표준편차 밖의 줄
-# =====================================================================
-print("=" * 50)
-print("[문제 4]")
-t1 = proc["소입로온도1존"]
-counts, edges, _ = plt.hist(t1, bins=11)
-plt.title("소입로온도1존 분포 (bins=11)")
-plt.xlabel("온도(℃)")
-plt.ylabel("개수")
-print("구간별 개수:", [int(c) for c in counts])
-print("개수 합계:", int(sum(counts)))
-
-high = t1.mean() + 2 * t1.std()
-low = t1.mean() - 2 * t1.std()
-print("정상 범위:", round(low, 2), "~", round(high, 2))
-outside = proc[(t1 >= high) | (t1 <= low)]  # | 는 '또는'
-print("벗어난 줄:", len(outside), "개")
-print(outside[["측정시각", "소입로온도1존", "result"]].to_string(index=False))
-plt.axvline(x=high, color="red", linestyle="--")  # 그림에도 경계를 표시
-plt.axvline(x=low, color="red", linestyle="--")
 plt.show()
 
 

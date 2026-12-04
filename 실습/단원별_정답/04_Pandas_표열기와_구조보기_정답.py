@@ -20,17 +20,15 @@ def dp(name):
 
 
 # ---------------------------------------------------------------------
-# 문제 1. 작은 표 열고 생김새 보기
+# 문제 1. 표 열고 크기 보기
 # ---------------------------------------------------------------------
 print("[문제 1]")
 small = pd.read_csv(dp("12_metro_small.csv"), encoding="utf-8-sig")
 print("shape:", small.shape)
-print("열 이름:", list(small.columns))
-print(small.head(3))
-# 해설: 읽었으면 shape 부터. list() 로 감싸야 Index([...]) 대신 짧게 찍힌다.
+# 해설: 읽었으면 shape 부터. (줄 수, 열 수). 괄호 없이 쓰는 '속성'이다.
 
 # ---------------------------------------------------------------------
-# 문제 2. 세미콜론 파일 - 구분자 함정
+# 문제 2. 세미콜론 파일 - 구분자 sep
 # ---------------------------------------------------------------------
 print("\n[문제 2]")
 SEMI = dp("12_metro_compressor_semicolon_22_261109_2.csv")
@@ -38,19 +36,20 @@ wrong = pd.read_csv(SEMI, encoding="utf-8-sig")
 right = pd.read_csv(SEMI, encoding="utf-8-sig", sep=";")
 print("sep 없이:", wrong.shape)
 print("sep=';' :", right.shape)
-print("열 이름:", list(right.columns))
 # 해설: 구분자가 틀려도 오류가 안 난다. 열이 1개면 sep 를 의심.
 
 # ---------------------------------------------------------------------
-# 문제 3. 0/1 신호 표 - 재는 열이 아니라 세는 열
+# 문제 3. 0/1 신호 표 - 생김새 보고 세기
 # ---------------------------------------------------------------------
 print("\n[문제 3]")
 digi = pd.read_csv(dp("12_metro_digital.csv"), encoding="utf-8-sig")
-print("빈 칸 합계:", int(digi.isna().sum().sum()))
+print("열 이름:", list(digi.columns))
+print(digi.head(3))
 print("열별 종류 수:", digi.nunique().to_dict())
 print("타워 개수:", digi["타워"].value_counts().to_dict())
 print("타워가 1 인 비율: %.3f" % digi["타워"].mean())
-# 해설: 0/1 열의 mean 은 '1 의 비율'. 종류 수 1 인 열(저압스위치)은 전부 같은 값.
+# 해설: list() 로 감싸야 Index([...]) 대신 짧게 찍힌다.
+#       0/1 열의 mean 은 '1 의 비율'. 종류 수 1 인 열(저압스위치)은 전부 같은 값.
 
 # ---------------------------------------------------------------------
 # 문제 4. 주 데이터 - 분모와 describe 가 뺀 열

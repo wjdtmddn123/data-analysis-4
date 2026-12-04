@@ -2,8 +2,9 @@
 #  10단원 시각화 리포트 - 실습문제 5개 (쉬움 -> 어려움)
 #  가이드: 가이드/10_시각화_리포트.md
 #  정답:   실습/단원별_정답/10_시각화_리포트_정답.py  (먼저 직접 풀고 나서 열어 보세요)
+#  막히면 파일 맨 아래 "힌트" 구역을 1단계부터 하나씩 보세요.
 #
-#  데이터: data/18_열처리.csv  297행 7열
+#  데이터: data/18_열처리.csv  297행 7열 (아래 준비 코드에서 df 로 미리 읽어 둠)
 #    라인(주간/야간/특근) · 소입로온도 · 제어출력 · 건조출력 · 세정기 · CP값 · 판정(정상/이상)
 #    맨 앞에 BOM 이 붙어 있어서 encoding="utf-8-sig" 로 읽습니다.
 #
@@ -39,26 +40,16 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "outp
 os.makedirs(OUT, exist_ok=True)
 
 lines = ["주간", "야간", "특근"]  # 범주 순서 고정. 모든 그림을 이 순서로
+df = pd.read_csv(dp("18_열처리.csv"), encoding="utf-8-sig")  # 297행 7열
+temp = df["소입로온도"]  # 여러 문제에서 씀
 
 
 # ---------------------------------------------------------------------
-# 문제 1. (쉬움) 표 읽고 범주 세기 + 히스토그램
+# 문제 1. (쉬움) 히스토그램 하나 그리기
 # ---------------------------------------------------------------------
-#  ① data/18_열처리.csv 를 df 로 읽고 크기를 찍으세요.
-#  ② 라인별 줄 수를 주간·야간·특근 순서로, 판정별 줄 수를 찍으세요.
-#  ③ 소입로온도를 bins=10 으로 나눈 구간별 개수를 리스트로 찍으세요.
-#  ④ 같은 bins=10 으로 히스토그램을 그리세요 (제목·x축·y축 이름 달기).
+#  temp(소입로온도) 를 10칸(bins=10)으로 나눈 히스토그램을 그려 화면에 띄우세요.
+#  꾸미기는 하지 않아도 됩니다.
 #
-#  힌트: pd.read_csv(dp("18_열처리.csv"), encoding="utf-8-sig")
-#        df["라인"].value_counts().reindex(lines).to_dict()
-#        counts, edges = np.histogram(값, bins=10)  ->  counts.tolist()
-#        plt.hist(값, bins=10, edgecolor="white")
-#
-#  기대 출력:
-#    크기: (297, 7)
-#    라인별: {'주간': 100, '야간': 99, '특근': 98}
-#    판정별: {'정상': 285, '이상': 12}
-#    구간별 개수: [5, 4, 13, 43, 174, 47, 6, 2, 1, 2]
 #  기대 그림: 막대 10개. 다섯 번째(859도 근처) 막대가 174 로 압도적이고 양옆이 43·47,
 #             나머지는 바닥에 붙을 만큼 낮습니다. "산 하나" 처럼 보입니다.
 print("=" * 50)
@@ -67,18 +58,25 @@ print("[문제 1]")
 
 
 # ---------------------------------------------------------------------
-# 문제 2. (쉬움~보통) bins 함정 - 8칸 vs 24칸 나란히
+# 문제 2. (쉬움) 히스토그램 막대 높이를 숫자로 꺼내기
 # ---------------------------------------------------------------------
-#  ① plt.subplots(1, 2) 로 두 칸을 만들어 왼쪽은 bins=8, 오른쪽은 bins=24 로
-#     소입로온도 히스토그램을 그리세요. 칸마다 제목 "bins=8" / "bins=24".
-#  ② 오른쪽 칸에 x=855.3 과 x=866.0 에 빨간 점선 세로선을 그으세요.
-#  ③ 그림 전체 제목(suptitle)을 달고 tight_layout 을 부르세요.
-#  ④ 온도가 855.3 미만 "또는" 866 초과인 줄 수와, 그 줄들의 판정별 개수를 찍으세요.
+#  그림은 그리지 말고, 문제 1 과 같은 10칸으로 나눴을 때 칸마다 몇 줄인지 리스트로 찍으세요.
 #
-#  힌트: fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharex=True)
-#        for ax, b in zip(axes, (8, 24)):  ax.hist(...) / ax.set_title(...)   <- 칸 안에선 set_ 붙음
-#        axes[1].axvline(x=855.3, color="red", linestyle="--")
-#        조건 두 개:  (temp < 855.3) | (temp > 866)    <- 조건마다 괄호 필수
+#  기대 출력:
+#    구간별 개수: [5, 4, 13, 43, 174, 47, 6, 2, 1, 2]
+print("=" * 50)
+print("[문제 2]")
+# 여기에 작성
+
+
+# ---------------------------------------------------------------------
+# 문제 3. (보통) bins 함정 - 8칸 vs 24칸 나란히
+# ---------------------------------------------------------------------
+#  ① 가로 11, 세로 4 크기에 1행 2열 칸 두 개를 만드세요 (두 칸의 가로축을 같게).
+#  ② 왼쪽 칸은 bins=8, 오른쪽 칸은 bins=24 로 temp 히스토그램을 그리고, 칸마다 제목 "bins=8" / "bins=24".
+#  ③ 오른쪽 칸에 x=855.3 과 x=866.0 에 빨간 점선 세로선을 그으세요.
+#  ④ 그림 전체 제목을 달고, 칸끼리 겹치지 않게 간격을 정리한 뒤 화면에 띄우세요.
+#  ⑤ 온도가 855.3 미만 "또는" 866 초과인 줄 수와, 그 줄들의 판정별 개수를 찍으세요.
 #
 #  기대 출력:
 #    양 끝(855.3 미만 또는 866 초과) 줄 수: 12
@@ -87,12 +85,12 @@ print("[문제 1]")
 #             오른쪽(bins=24)은 왼쪽 끝 작은 막대들이 따로 떨어져 보이며 빨간 점선 두 개가 있습니다.
 #  생각해 볼 것: 양 끝 12줄이 전부 '이상' 입니다. bins=8 그림만 봤다면 이걸 찾았을까요?
 print("=" * 50)
-print("[문제 2]")
+print("[문제 3]")
 # 여기에 작성
 
 
 # ---------------------------------------------------------------------
-# 문제 3. (보통) 박스플롯의 다섯 숫자를 손으로
+# 문제 4. (보통) 박스플롯의 다섯 숫자를 손으로
 # ---------------------------------------------------------------------
 #  제어출력 열로
 #  ① Q1(25%) · 중앙값(50%) · Q3(75%) 를 구해 소수 둘째 자리로 찍으세요.
@@ -100,11 +98,6 @@ print("[문제 2]")
 #  ③ 한계 안에 있는 값만 골라서 그 최솟값·최댓값(= 수염 끝)을 찍으세요.
 #  ④ 한계 밖이라 점으로 찍힐 개수를 찍으세요.
 #  ⑤ 박스플롯을 그리고, x축 눈금 이름을 "제어출력" 으로 다세요.
-#
-#  힌트: ctrl.quantile(0.25)
-#        inside = ctrl[(ctrl >= lo) & (ctrl <= hi)]
-#        plt.boxplot([ctrl.values], patch_artist=True)   <- 목록에 담아 넘김
-#        plt.xticks([1], ["제어출력"])                    <- labels= 옵션 쓰지 말 것(에러)
 #
 #  기대 출력:
 #    Q1: 72.9 / 중앙값: 81.2 / Q3: 90.4
@@ -114,59 +107,23 @@ print("[문제 2]")
 #  기대 그림: 네모 72.9~90.4, 가운데 선 81.2. 위 수염은 100 까지 짧고 아래 수염은 49.5 까지.
 #             그 밑으로 점 16개가 0.6 까지 흩어져 있고 위쪽엔 점이 없습니다.
 print("=" * 50)
-print("[문제 3]")
-# 여기에 작성
-
-
-# ---------------------------------------------------------------------
-# 문제 4. (어려움) 평균 막대의 거짓말 - 오차범위 막대 vs 박스플롯
-# ---------------------------------------------------------------------
-#  ① 라인별 세정기 평균과 표준편차를 주간·야간·특근 순서로 구해 찍으세요 (소수 셋째 자리).
-#  ② 표준편차의 최대/최소 배수를 찍으세요 (소수 둘째 자리).
-#  ③ subplots(1, 2) 로 왼쪽엔 "평균 막대 + 오차범위(표준편차)", 오른쪽엔 라인별 박스플롯을 그리세요.
-#     왼쪽 y축은 0~75 로 고정, 오른쪽 x축 눈금은 주간·야간·특근.
-#
-#  힌트: df.groupby("라인")["세정기"].mean().reindex(lines)   (.std() 도 같은 모양)
-#        axes[0].bar(lines, 평균.values, yerr=표준편차.values, capsize=8)
-#        axes[0].set_ylim(0, 75)
-#        axes[1].boxplot([df[df["라인"] == n]["세정기"].values for n in lines], patch_artist=True)
-#        axes[1].set_xticks([1, 2, 3], lines)
-#
-#  기대 출력:
-#    평균: {'주간': 67.033, '야간': 66.281, '특근': 67.634}
-#    표준편차: {'주간': 1.57, '야간': 0.687, '특근': 2.06}
-#    표준편차 최대/최소: 3.0 배
-#  기대 그림: 왼쪽 막대 셋은 머리 높이가 거의 같고, 야간 수염만 눈에 띄게 짧습니다.
-#             오른쪽은 야간 네모가 가장 납작, 특근 네모가 가장 크고, 주간은 아래로 점이 여러 개.
-#  생각해 볼 것: 평균은 1.35 차이인데 흩어짐은 3배. 평균 막대 하나만 보고 "세 라인이 같다" 고 하면?
-print("=" * 50)
 print("[문제 4]")
 # 여기에 작성
 
 
 # ---------------------------------------------------------------------
-# 문제 5. (가장 어려움) 리포트 한 장 - subplots(2, 2) + 히트맵 + 저장
+# 문제 5. (어려움) 리포트 한 장 - 2행 2열 + 히트맵 + 저장
 # ---------------------------------------------------------------------
 #  ① 숫자 열만의 상관계수 행렬 cm 을 구하고, 거기서 빠진 열 이름을 찍으세요.
 #  ② cm 에서 소입로온도-제어출력 상관계수를 찍으세요 (소수 셋째 자리).
 #  ③ 라인 x 판정 교차표를 만들고 라인별 이상 비율(%)을 찍으세요 (소수 첫째 자리).
-#  ④ subplots(2, 2) 로 네 칸을 채우세요.
+#  ④ 2행 2열 네 칸을 채우세요.
 #       왼쪽 위    소입로온도 히스토그램(bins=17) + 855.3·866 빨간 점선
 #       오른쪽 위  라인별 이상 비율 막대 + 막대 머리에 "7.0%" 같은 글자, y축 0~9
 #       왼쪽 아래  소입로온도(x)-제어출력(y) 산점도. 정상은 파랑 작게, 이상은 빨강 크게, 범례
-#       오른쪽 아래 cm 히트맵. cmap="coolwarm", vmin=-1, vmax=1, 칸마다 숫자(.2f), 컬러바
-#  ⑤ suptitle -> tight_layout -> savefig(OUT 폴더, "10_시각화_리포트_실습.png") -> show 순서.
+#       오른쪽 아래 cm 히트맵. 색은 coolwarm, 색 범위 -1~1, 칸마다 숫자(소수 둘째 자리), 컬러바
+#  ⑤ 전체 제목 -> 간격 정리 -> 저장(OUT 폴더, "10_시각화_리포트_실습.png") -> 화면 띄우기 순서.
 #     저장 뒤 파일이 생겼는지 True/False 로 찍으세요.
-#
-#  힌트: cm = df.corr(numeric_only=True)          <- 그냥 df.corr() 는 ValueError
-#        [c for c in df.columns if c not in cm.columns]
-#        cross = df.groupby(["라인", "판정"]).size().unstack(fill_value=0).reindex(lines)
-#        ratio = cross["이상"] / cross.sum(axis=1) * 100
-#        axes[0][1].text(i, 높이 + 0.2, "7.0%", ha="center")   (for i, name in enumerate(lines))
-#        im = axes[1][1].imshow(cm.values, cmap="coolwarm", vmin=-1, vmax=1)
-#        axes[1][1].text(j, i, format(cm.iloc[i, j], ".2f"), ha="center", va="center")  <- x=j, y=i
-#        fig.colorbar(im, ax=axes[1][1])
-#        fig.savefig(os.path.join(OUT, "10_시각화_리포트_실습.png"), dpi=120)
 #
 #  기대 출력:
 #    빠진 열: ['라인', '판정']
@@ -181,3 +138,79 @@ print("[문제 4]")
 print("=" * 50)
 print("[문제 5]")
 # 여기에 작성
+
+
+# =====================================================================
+# 힌트 - 막힐 때만, 1단계부터 하나씩 보세요
+# =====================================================================
+# [문제 1]
+#   힌트 1: 숫자 하나짜리 열의 '분포'(어느 값 근처에 몇 줄이 몰렸나)를 보는 그림이 히스토그램입니다.
+#   힌트 2: plt.hist(값들, bins=칸 수) 가 그리고, plt.show() 가 창을 띄웁니다.
+#   마지막 힌트: plt.hist(temp, bins=____)   다음 줄에 plt.show()
+#
+# [문제 2]
+#   힌트 1: 그림 없이 '칸 나누기 + 세기' 만 해 주는 도구가 numpy 에 있습니다. 결과는 개수와 칸 경계 두 개.
+#   힌트 2: np.histogram(값들, bins=칸 수) -> (개수 배열, 경계 배열) 두 개를 돌려줌.
+#           numpy 배열을 리스트로 바꾸는 것은 .tolist()
+#   마지막 힌트: counts, edges = np.histogram(temp, bins=10)
+#           print("구간별 개수:", counts.____())
+#
+# [문제 3]
+#   힌트 1: ①② 칸 여러 개를 '목록'으로 받아서 칸마다 같은 일을 반복합니다. 칸 안에서는 plt. 대신 칸 이름으로 부릅니다.
+#           ③ 세로 기준선 ⑤ 조건 두 개를 '또는' 으로 묶어 줄 고르기
+#   힌트 2: fig, axes = plt.subplots(행, 열, figsize=, sharex=True) / ax.hist / ax.set_title (칸 안에선 set_ 이 붙음)
+#           axes[1].axvline(x=값, color="red", linestyle="--") / fig.suptitle / fig.tight_layout
+#           '또는' 은 |, 조건마다 괄호 필수. 판정별 개수는 value_counts().to_dict()
+#   힌트 3: fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharex=True)
+#           for ax, b in zip(axes, (8, 24)):
+#               ax.hist(temp, bins=____)
+#               ax.set_title("bins=" + str(b))
+#   힌트 4: axes[1].axvline(x=855.3, color="red", linestyle="--")   (866.0 도 한 줄 더)
+#           fig.suptitle("...") / fig.tight_layout() / plt.show()
+#           outside = df[(temp < 855.3) ____ (temp > 866)]
+#   마지막 힌트: 빈칸 = b / |
+#           print("양 끝(855.3 미만 또는 866 초과) 줄 수:", len(outside))
+#           print("그 줄들의 판정:", outside["판정"].value_counts().to_dict())
+#
+# [문제 4]
+#   힌트 1: ① 값을 작은 순으로 줄 세웠을 때 25%·50%·75% 자리 값 ② 공식대로 빼기·곱하기
+#           ③ 두 한계 사이에 든 값만 골라 최소·최대 ④ 전체 개수 - 안쪽 개수 ⑤ 박스플롯 + 눈금 이름
+#   힌트 2: ① 열.quantile(0.25)  ③ '그리고' 는 &, 조건마다 괄호  ⑤ plt.boxplot([값 배열]), plt.xticks([1], ["이름"])
+#           (boxplot 의 labels= 옵션은 쓰지 말 것 - 이 버전에서 에러)
+#   힌트 3: ctrl = df["제어출력"]
+#           q1 = ctrl.quantile(0.25);  q2 = ctrl.quantile(____);  q3 = ctrl.quantile(0.75)
+#           iqr = q3 - q1;  lo = q1 - 1.5 * iqr;  hi = ____
+#   힌트 4: inside = ctrl[(ctrl >= lo) & (ctrl <= hi)]
+#           print("아래 수염 끝:", inside.min(), "/ 위 수염 끝:", inside.max())
+#           print("점으로 찍힐 개수:", ____)
+#   마지막 힌트: 빈칸 = 0.50 / q3 + 1.5 * iqr / len(ctrl) - len(inside)
+#           그림: plt.boxplot([ctrl.values], patch_artist=True) / plt.xticks([1], ["제어출력"]) / plt.show()
+#           출력은 round(값, 2) 로 소수 둘째 자리.
+#
+# [문제 5]
+#   힌트 1: ① 숫자 열끼리만 상관 구하기, 빠진 열은 '원래 열 중 cm 에 없는 것' ② 행렬에서 칸 하나 꺼내기
+#           ③ 라인별·판정별 개수 표 -> 이상 / 합계 x 100 ④ 칸 네 개를 axes[행][열] 로 하나씩 ⑤ 저장은 show 앞
+#   힌트 2: ① df.corr(numeric_only=True), 리스트 컴프리헨션  ② cm.loc["행", "열"]
+#           ③ df.groupby(["라인", "판정"]).size().unstack(fill_value=0).reindex(lines), 합계는 .sum(axis=1)
+#           ④ ax.hist / ax.bar / ax.text / ax.scatter(label=) / ax.legend / ax.imshow(cmap=, vmin=, vmax=) / fig.colorbar
+#           ⑤ fig.suptitle -> fig.tight_layout -> fig.savefig(경로) -> os.path.exists(경로) -> plt.show()
+#   힌트 3: cm = df.corr(numeric_only=True)
+#           print("빠진 열:", [c for c in df.columns if c not in ____])
+#           cross = df.groupby(["라인", "판정"]).size().unstack(fill_value=0).reindex(lines)
+#           ratio = cross["이상"] / cross.sum(axis=1) * 100
+#           fig, axes = plt.subplots(2, 2, figsize=(12, 8.5))
+#   힌트 4: 오른쪽 위 글자:  for i, name in enumerate(lines):
+#                               axes[0][1].text(i, ratio[name] + 0.2, format(ratio[name], ".1f") + "%", ha="center")
+#           왼쪽 아래:  for name, color, size in (("정상", "tab:blue", 16), ("이상", "crimson", 55)):
+#                           part = df[df["판정"] == name]
+#                           axes[1][0].scatter(part["소입로온도"], part["제어출력"], s=size, color=color, label=name)
+#   힌트 5 (오른쪽 아래·저장):
+#           im = axes[1][1].imshow(cm.values, cmap="coolwarm", vmin=-1, vmax=1)
+#           for i in range(5):
+#               for j in range(5):
+#                   axes[1][1].text(____, ____, format(cm.iloc[i, j], ".2f"), ha="center", va="center")
+#           fig.colorbar(im, ax=axes[1][1])
+#   마지막 힌트: 빈칸 = cm.columns / j, i  (x 자리에 칸 번호 j, y 자리에 줄 번호 i)
+#           fname = os.path.join(OUT, "10_시각화_리포트_실습.png")
+#           fig.suptitle("...") -> fig.tight_layout() -> fig.savefig(fname, dpi=120)
+#           -> print("저장됐나:", os.path.exists(fname)) -> plt.show()
