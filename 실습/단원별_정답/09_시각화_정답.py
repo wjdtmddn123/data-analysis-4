@@ -70,7 +70,7 @@ for name, lot in (("로트A", lot_a), ("로트B", lot_b)):
     print(name, "최저 온도:", row["온도"], "/ 시각:", row["측정시각"])
 
 plt.figure(figsize=(10, 4))  # figure 는 plot 보다 먼저
-# 로트A 를 먼저 그려야 09:00 칸이 맨 앞에 온다 (글자 축은 먼저 나온 순서)
+# 글자 축은 먼저 나온 순서로 칸이 생긴다 (로트A 가 09:00 부터라 09:00 이 맨 앞)
 plt.plot(lot_a["측정시각"], lot_a["온도"], label="로트A", color="blue", marker="o")
 plt.plot(lot_b["측정시각"], lot_b["온도"], label="로트B", color="orange", marker="s")
 plt.title("로트A vs 로트B 측정시각별 온도")
