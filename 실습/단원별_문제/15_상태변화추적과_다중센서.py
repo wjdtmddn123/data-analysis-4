@@ -40,6 +40,8 @@ df = pd.read_csv(dp("20_cmapss_fd001_sample.csv"), encoding="utf-8-sig")
 # 기대 출력:
 # | 엔진 3 줄 수: 179
 
+print("=" * 50)
+print("[문제 1]")
 # 여기에 작성
 
 # ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
@@ -58,6 +60,8 @@ df = pd.read_csv(dp("20_cmapss_fd001_sample.csv"), encoding="utf-8-sig")
 # 기대 출력:
 # | [nan, 15.0, 25.0, 35.0]
 
+print("=" * 50)
+print("[문제 2]")
 # 여기에 작성
 
 # ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
@@ -83,6 +87,8 @@ df = pd.read_csv(dp("20_cmapss_fd001_sample.csv"), encoding="utf-8-sig")
 # | 흔들림 초반 0.130 / 후반 0.105
 # | 후반 / 초반: 0.81배
 
+print("=" * 50)
+print("[문제 3]")
 # 여기에 작성
 
 # ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
@@ -120,6 +126,8 @@ df = pd.read_csv(dp("20_cmapss_fd001_sample.csv"), encoding="utf-8-sig")
 # | s_11 +0.61
 # | s_2 +0.50
 
+print("=" * 50)
+print("[문제 4]")
 # 여기에 작성
 
 # ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
@@ -162,6 +170,8 @@ df = pd.read_csv(dp("20_cmapss_fd001_sample.csv"), encoding="utf-8-sig")
 # | 후반 줄 중 변화점 0.06 / 변화점 중 후반 0.42
 # | 상관 -0.83 / 변화량 상관 0.11
 
+print("=" * 50)
+print("[문제 5]")
 # 여기에 작성
 
 # ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----

@@ -44,6 +44,7 @@ os.makedirs(OUT, exist_ok=True)
 #
 # 기대 출력:
 #   크기: (302, 22)
+print("=" * 50)
 print("[문제 1]")
 # 여기에 작성
 
@@ -64,6 +65,7 @@ print("[문제 1]")
 # 기대 출력:
 #   빈 칸 총 개수: 746
 print()
+print("=" * 50)
 print("[문제 2]")
 heat_raw = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig")  # 준비
 # 여기에 작성
@@ -92,6 +94,7 @@ heat_raw = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig")  # �
 #   heat.dropna() 줄 수: 10
 #   heat.dropna(thresh=20) 줄 수: 158
 print()
+print("=" * 50)
 print("[문제 3]")
 heat_raw = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig")  # 준비
 # 여기에 작성
@@ -134,6 +137,7 @@ heat_raw = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig")  # �
 #   False      267   0
 #   True        13  20
 print()
+print("=" * 50)
 print("[문제 4]")
 heat = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig").drop_duplicates().reset_index(drop=True)  # 준비
 # 여기에 작성
@@ -179,6 +183,7 @@ heat = pd.read_csv(dp("19_열처리_공정.csv"), encoding="utf-8-sig").drop_dup
 #   막대 셋 4 · 5 · 11. 빨간 '마모토크' 가 파란 둘의 두 배 넘게 높지만
 #   맨 위 48 점선에 비하면 4분의 1 정도다. outputs/11_종합실습_리포트.png 파일이 생긴다.
 print()
+print("=" * 50)
 print("[문제 5]")
 ai4i = pd.read_csv(dp("19_ai4i_샘플.csv"), encoding="utf-8-sig")  # 준비
 truth = ai4i["고장여부"] == 1

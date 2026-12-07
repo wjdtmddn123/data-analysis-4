@@ -46,6 +46,8 @@ small = pd.read_csv(dp("13_diecasting_small.csv"), encoding="utf-8-sig")  # 작�
 # | 8   9  DIE-B-01   양품
 # | 9  10  DIE-C-01   불량
 
+print("=" * 50)
+print("[문제 1]")
 # 여기에 작성
 
 # ---- 문제 1 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
@@ -69,6 +71,8 @@ small = pd.read_csv(dp("13_diecasting_small.csv"), encoding="utf-8-sig")  # 작�
 # | 8   9  DIE-B-01   양품
 # | 9  10  DIE-C-01   불량
 
+print("=" * 50)
+print("[문제 2]")
 # 여기에 작성
 
 # ---- 문제 2 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
@@ -96,6 +100,8 @@ small = pd.read_csv(dp("13_diecasting_small.csv"), encoding="utf-8-sig")  # 작�
 # | 1  2  DIE-B-01  1052.0   20.7
 # | 2  3  DIE-B-01  1037.0   20.8
 
+print("=" * 50)
+print("[문제 3]")
 # 여기에 작성
 
 # ---- 문제 3 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
@@ -128,6 +134,8 @@ small = pd.read_csv(dp("13_diecasting_small.csv"), encoding="utf-8-sig")  # 작�
 # | 불량 형체력 큰 순 앞 3줄 이름표: [195, 198, 193]
 # | reset_index 뒤: [0, 1, 2]
 
+print("=" * 50)
+print("[문제 4]")
 # 여기에 작성
 
 # ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
@@ -168,6 +176,8 @@ small = pd.read_csv(dp("13_diecasting_small.csv"), encoding="utf-8-sig")  # 작�
 # | 담당반 (빈 칸 포함): {'1반': 111, '2반': 74, nan: 15}
 # 생각해 볼 것: 대장에는 int64 였던 도입연도가 왜 float64 가 됐을까요?
 
+print("=" * 50)
+print("[문제 5]")
 # 여기에 작성
 
 # ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
