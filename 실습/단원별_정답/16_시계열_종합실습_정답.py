@@ -67,9 +67,9 @@ print()
 # =====================================================================
 print("[문제 4]")
 truth = pd.Series(df.loc[df["unit_nr"] == 1, "s_11"].head(12).to_numpy(),
-                  index=pd.date_range("2026-12-07", periods=12, freq="h"))
-miss = truth.drop(truth.index[[2, 7]])     # 3번째와 8번째 줄을 지운다 (번호는 0부터라 2 와 7)
-truth = truth.asfreq("1h")                 # 정답도 1시간 눈금이라고 알려 둔다
+                  index=pd.date_range("2026-12-07 00:00", "2026-12-07 11:00", freq="h"))
+hour = truth.index.hour                    # 시각에서 '시' 만 꺼낸다 (0 ~ 11)
+miss = truth[(hour != 2) & (hour != 7)]    # 2시(3번째)와 7시(8번째) 줄을 뺀다
 grid = miss.asfreq("1h")                                    # 1시간 눈금에 올린다
 hole = grid.isna()                                          # 빠졌던 자리면 True
 print("빈 칸:", int(hole.sum()))

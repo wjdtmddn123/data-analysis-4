@@ -102,7 +102,7 @@ for t in [0.2, 0.3, 0.5, 0.7]:
     tn, fp, fn, tp = confusion_matrix(test["failure_soon"], pred).ravel()
     losses[t] = int(300 * fn + 20 * fp)                # 놓침 비용 + 헛맞춤 비용 (만원)
     print("임계값", t, "/ 놓침", fn, "/ 헛맞춤", fp, "/ 손실", losses[t], "만원")
-best = min(losses, key=losses.get)                   # 손실이 가장 작은 임계값
+best = pd.Series(losses).idxmin()                    # 손실이 가장 작은 임계값
 print("가장 싼 임계값:", best)
 # 해설: 놓침이 헛맞춤보다 15배 비싸다고 정했으니 낮은 임계값이 유리하다. 비용 가정을 바꾸면 답도 바뀐다. 실제로는 하루에 점검할 수 있는 양도 같이 본다.
 # 비유: 가방에 노트북이 있으면(놓침이 비싸면) 비 올 확률이 낮아도 우산을 챙긴다.

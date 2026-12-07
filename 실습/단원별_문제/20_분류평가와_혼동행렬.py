@@ -178,7 +178,7 @@ df["failure_soon"] = (df["RUL"] <= 30).astype(int)             # 1 = 곧 고장
 #   힌트 2: 엔진 4·5 인 줄: df["unit_nr"].isin([4, 5]). 반대는 ~.
 #           확률은 predict_proba(문제지)[:, 1]. 네 칸은 confusion_matrix(...).ravel().
 #   힌트 3: 임계값마다 손실을 사전에 모읍니다.   losses[t] = 손실
-#           사전에서 값이 가장 작은 열쇠는 min(losses, key=losses.get).
+#           pd.Series(losses) 로 바꾸면 임계값이 이름표가 됩니다. 가장 작은 값의 이름표는 idxmin().
 #   힌트 4: 손실 = 300 * 놓침수 + 20 * 헛맞춤수. 네 칸을 받는 순서는 tn, fp, fn, tp.
 #   마지막 힌트: (밑줄 ____ 을 채우세요)
 #           is_test = df["unit_nr"].____([4, 5])
@@ -193,5 +193,5 @@ df["failure_soon"] = (df["RUL"] <= 30).astype(int)             # 1 = 곧 고장
 #               tn, fp, fn, tp = confusion_matrix(test["failure_soon"], pred).ravel()
 #               losses[t] = int(300 * ____ + 20 * ____)
 #               print("임계값", t, "/ 놓침", fn, "/ 헛맞춤", fp, "/ 손실", losses[t], "만원")
-#           best = min(losses, key=losses.get)
+#           best = pd.Series(losses).idxmin()
 #           print("가장 싼 임계값:", best)

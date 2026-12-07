@@ -60,7 +60,12 @@ print("=" * 50)
 print("[문제 3]")
 cool = np.genfromtxt(COOL, delimiter=",", skip_header=1, encoding="utf-8-sig")  # skiprows 아님!
 print("shape:", cool.shape)
-cycle, oil, vib, eff, power, status = cool.T  # .T 로 뒤집으면 열 6개를 한 번에 나눠 담을 수 있음
+cycle = cool[:, 0]  # 모든 줄의 0번 열
+oil = cool[:, 1]
+vib = cool[:, 2]
+eff = cool[:, 3]
+power = cool[:, 4]
+status = cool[:, 5]
 print("vib.mean()          :", vib.mean())
 print("(vib == np.nan).sum():", (vib == np.nan).sum())
 print("np.isnan(vib).sum() :", np.isnan(vib).sum())

@@ -145,7 +145,12 @@ print("[문제 4]")
 #   힌트 3: op_mean = df.groupby("배치")["OP값"].mean()
 #           print(op_mean.round(2).to_dict())
 #           print("가장 높은 배치:", op_mean.____())
-#           colors = ["red" if name == ____ else "gray" for name in op_mean.index]
+#           colors = []
+#           for name in op_mean.index:
+#               if name == ____:
+#                   colors.append("red")
+#               else:
+#                   colors.append("gray")
 #   힌트 4: plt.bar(op_mean.index, op_mean.values, color=colors)
 #           for name, value in op_mean.items():
 #               plt.text(name, value, ____, ha="center", va="bottom")

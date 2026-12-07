@@ -109,14 +109,15 @@ print("[문제 3]")
 #           ③ nan 은 '자기 자신과도 같지 않다' 는 성질이 있어서 == 로는 못 셉니다.
 #   힌트 2: ① np.genfromtxt(경로, delimiter=",", skip_header=건너뛸 줄 수, encoding="utf-8-sig")
 #              (loadtxt 의 skiprows 가 아니라 skip_header)
-#           ② 배열.T 는 행과 열을 뒤집기 -> 여섯 줄이 되어 변수 여섯 개에 한 번에 나눠 담을 수 있음
+#           ② 열 하나 꺼내기는 배열[:, 열번호]. 번호는 0부터 5까지 (02단원에서 배운 것)
 #           ③ np.isnan(배열) 은 nan 인 칸만 True, np.nanmean(배열) 은 nan 을 빼고 평균
 #           ④ True 개수는 .sum(), 전체 개수는 .size
 #   힌트 3: cool = np.genfromtxt(COOL, delimiter=",", skip_header=__, encoding="utf-8-sig")
-#           cycle, oil, vib, eff, power, status = cool.__
+#           cycle = cool[:, 0]
+#           oil = cool[:, __]       (vib, eff, power, status 도 같은 모양)
 #           print("np.isnan(vib).sum() :", np.isnan(vib).____())
 #           print("np.nanmean(vib)     : %.4f" % ____)
-#   마지막 힌트: skip_header=1 / cool.T / print("vib.mean()          :", vib.mean())
+#   마지막 힌트: skip_header=1 / oil 은 1, vib 2, eff 3, power 4, status 5 / print("vib.mean()          :", vib.mean())
 #                print("(vib == np.nan).sum():", (vib == np.nan).sum())
 #                ④ small, large = (vib < 0.55).sum(), (vib >= 0.55).sum()
 #                   print("0.55 미만 %d + 0.55 이상 %d = %d / 전체 %d" % (small, large, small + large, vib.size))

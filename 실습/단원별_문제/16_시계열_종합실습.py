@@ -119,9 +119,9 @@ df = pd.read_csv(dp("20_cmapss_fd001_sample.csv"), encoding="utf-8-sig")
 # | 보간 오차 0.055 / 앞 값 오차 0.070
 
 truth = pd.Series(df.loc[df["unit_nr"] == 1, "s_11"].head(12).to_numpy(),
-                  index=pd.date_range("2026-12-07", periods=12, freq="h"))
-miss = truth.drop(truth.index[[2, 7]])     # 3번째와 8번째 줄을 지운다 (번호는 0부터라 2 와 7)
-truth = truth.asfreq("1h")                 # 정답도 1시간 눈금이라고 알려 둔다
+                  index=pd.date_range("2026-12-07 00:00", "2026-12-07 11:00", freq="h"))
+hour = truth.index.hour                    # 시각에서 '시' 만 꺼낸다 (0 ~ 11)
+miss = truth[(hour != 2) & (hour != 7)]    # 2시(3번째)와 7시(8번째) 줄을 뺀다
 # 여기에 작성
 
 # ---- 문제 4 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----

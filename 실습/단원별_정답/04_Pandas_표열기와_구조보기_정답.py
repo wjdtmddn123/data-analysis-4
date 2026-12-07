@@ -74,8 +74,13 @@ print("기간:", timed["측정시각"].max() - timed["측정시각"].min())
 amp = timed["모터전류"]
 print("모터전류 전체 평균 %.4f / 중앙값 %.2f" % (amp.mean(), amp.median()))
 print("가동 중 평균 %.4f" % amp[timed["가동상태"] == "가동"].mean())
-print("그냥 to_csv 첫 줄     :", small.to_csv().splitlines()[0])
-print("index=False 첫 줄     :", small.to_csv(index=False).splitlines()[0])
+os.makedirs("outputs", exist_ok=True)
+small.to_csv("outputs/04_plain.csv", encoding="utf-8-sig")
+small.to_csv("outputs/04_noindex.csv", encoding="utf-8-sig", index=False)
+back1 = pd.read_csv("outputs/04_plain.csv", encoding="utf-8-sig")
+back2 = pd.read_csv("outputs/04_noindex.csv", encoding="utf-8-sig")
+print("그냥 저장 후 다시 읽기  :", back1.shape, "/ 첫 열:", back1.columns[0])
+print("index=False 저장 후 읽기:", back2.shape, "/ 첫 열:", back2.columns[0])
 # 해설: 날짜는 parse_dates 로 읽어야 뺄셈이 된다.
 #       평균(2.06)과 중앙값(0.04)이 크게 다르면 두 덩어리(가동/정지)가 섞인 것.
-#       to_csv() 에 경로를 안 주면 파일 대신 글자를 돌려준다. 맨 앞 쉼표 = 인덱스가 같이 저장됨.
+#       그냥 저장하면 인덱스도 같이 저장돼, 다시 읽을 때 Unnamed: 0 이라는 열이 하나 늘어난다.

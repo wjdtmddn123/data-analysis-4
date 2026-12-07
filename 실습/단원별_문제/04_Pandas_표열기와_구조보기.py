@@ -150,25 +150,27 @@ def dp(name):
 #   ② 기간(최댓값 - 최솟값)
 #   ③ 모터전류 전체 평균(소수 넷째)·중앙값(소수 둘째)
 #   ④ 가동상태가 "가동" 인 줄만의 모터전류 평균(소수 넷째)
-#   ⑤ 문제 1 의 small 을 csv 글자로 만들어, 인덱스를 뺄 때와 안 뺄 때의 첫 줄 비교
+#   ⑤ 문제 1 의 small 을 csv 로 두 번 저장(그냥 / index=False)한 뒤, 다시 읽어 shape 와 첫 열 이름 비교
+#      저장할 이름: outputs/04_plain.csv, outputs/04_noindex.csv
 # [기대 출력]
 # | 측정시각 dtype: datetime64[us]
 # | 기간: 8 days 11:42:26
 # | 모터전류 전체 평균 2.0608 / 중앙값 0.04
 # | 가동 중 평균 4.2504
-# | 그냥 to_csv 첫 줄     : ,측정시각,압축압력,배출압력,저장압력,오일온도,모터전류,가동상태
-# | index=False 첫 줄     : 측정시각,압축압력,배출압력,저장압력,오일온도,모터전류,가동상태
+# | 그냥 저장 후 다시 읽기  : (30, 8) / 첫 열: Unnamed: 0
+# | index=False 저장 후 읽기: (30, 7) / 첫 열: 측정시각
 # 생각해 볼 것: 평균(2.06)과 중앙값(0.04)이 왜 이렇게 다를까요?
+os.makedirs("outputs", exist_ok=True)  # 저장할 폴더 만들기 (이미 써 둔 줄)
 
 # 여기에 작성
 
 # ---- 문제 5 힌트: 막힐 때만, 1단계부터 하나씩 보세요 ----
 #   힌트 1: 글자로 읽힌 날짜는 뺄셈이 안 됩니다. 읽을 때부터 날짜로 바꿔 달라고 해야 합니다.
-#           ④ 는 '조건에 맞는 줄만 고른 뒤' 평균. ⑤ 는 파일에 저장하지 않고 글자로만 받아 봅니다.
+#           ④ 는 '조건에 맞는 줄만 고른 뒤' 평균. ⑤ 는 저장한 파일을 다시 읽어 봅니다.
 #   힌트 2: ① read_csv 의 parse_dates=[열 이름]  ② 열.max() - 열.min()
 #           ④ 열[조건] 으로 고르기, 조건은 표["가동상태"] == "가동"
-#           ⑤ to_csv() 에 경로를 안 주면 글자를 돌려줍니다. index=False 는 인덱스 빼기.
-#              글자.splitlines() 는 줄 목록, [0] 이 첫 줄.
+#           ⑤ 표.to_csv(경로, encoding="utf-8-sig") 로 저장, pd.read_csv 로 다시 읽기.
+#              index=False 는 인덱스 빼기. 첫 열 이름은 표.columns[0].
 #   힌트 3: 틀
 #           timed = pd.read_csv(dp("12_metro_compressor.csv"), encoding="utf-8-sig", __________=["측정시각"])
 #           print("측정시각 dtype:", timed["측정시각"].dtype)
@@ -177,6 +179,9 @@ def dp(name):
 #   마지막 힌트:
 #           print("모터전류 전체 평균 %.4f / 중앙값 %.2f" % (amp.mean(), amp.median()))
 #           print("가동 중 평균 %.4f" % amp[timed["가동상태"] == ______].mean())
-#           print("그냥 to_csv 첫 줄     :", small.to_csv().splitlines()[0])
-#           print("index=False 첫 줄     :", small.to_csv(__________).splitlines()[0])
+#           small.to_csv("outputs/04_plain.csv", encoding="utf-8-sig")
+#           small.to_csv("outputs/04_noindex.csv", encoding="utf-8-sig", __________)
+#           back1 = pd.read_csv("outputs/04_plain.csv", encoding="utf-8-sig")
+#           print("그냥 저장 후 다시 읽기  :", back1.shape, "/ 첫 열:", back1.columns[0])
+#           (back2 도 같은 모양)
 

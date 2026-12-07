@@ -91,7 +91,12 @@ print(op_mean.round(2).to_dict())
 print("가장 높은 배치:", op_mean.idxmax())
 
 # 막대 순서(로트A, 로트B, 로트C)와 색 목록 순서가 같아야 함
-colors = ["red" if name == op_mean.idxmax() else "gray" for name in op_mean.index]
+colors = []
+for name in op_mean.index:
+    if name == op_mean.idxmax():
+        colors.append("red")
+    else:
+        colors.append("gray")
 plt.bar(op_mean.index, op_mean.values, color=colors)
 for name, value in op_mean.items():
     plt.text(name, value, round(value, 1), ha="center", va="bottom")
